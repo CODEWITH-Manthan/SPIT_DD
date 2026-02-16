@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useSystem } from "@/hooks/use-system";
 import { Button } from "../ui/button";
+import { useState } from "react";
 
 const navLinks = [
   { href: "/dev-console", label: "DEV_CONSOLE" },
@@ -16,7 +17,8 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const { triggerAd, switchFont } = useSystem();
-  
+  const [hovered, setHovered] = useState<string | null>(null);
+
   const handleNavClick = (href: string) => {
     if(href !== pathname) {
       triggerAd();
@@ -25,29 +27,44 @@ export function Header() {
   }
 
   return (
-    <header className="p-4 brutalist-border-bottom transform -rotate-1 origin-top-left w-[101vw] -ml-1 bg-background" style={{ opacity: 'var(--button-opacity)' }}>
-      <nav className="flex items-center justify-between flex-wrap gap-4 w-full">
-        <h1 className="text-lg font-bold">SYSTEM://UNSTABLE_INTERFACE</h1>
-        <div className="flex items-center gap-2 flex-wrap justify-center">
-          {navLinks.map(({ href, label }) => {
-            const isActive = pathname.startsWith(href);
-            return (
-              <Link key={href} href={href} passHref>
-                <Button
-                  onClick={() => handleNavClick(href)}
-                  variant={isActive ? "secondary" : "ghost"}
-                  className={cn(
-                    "brutalist-button",
-                    isActive && "bg-secondary text-secondary-foreground"
-                  )}
-                >
-                  {label}
-                </Button>
-              </Link>
-            )
-          })}
-        </div>
+    <aside 
+      className="fixed top-0 left-0 h-screen w-48 bg-background brutalist-border-right flex-col items-center py-8 z-40 hidden md:flex"
+      style={{ opacity: 'var(--button-opacity)' }}
+      onMouseLeave={() => setHovered(null)}
+    >
+      <h1 
+        className="text-lg font-bold text-center mb-12"
+        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+      >
+        SYSTEM://UNSTABLE_INTERFACE
+      </h1>
+      <nav className="flex flex-col items-stretch gap-4 w-full px-4">
+        {navLinks.map(({ href, label }) => {
+          const isActive = pathname.startsWith(href);
+          const isHovered = hovered === label;
+          const rotate = isHovered ? (Math.random() - 0.5) * 15 : 0;
+          const translate = isHovered ? (Math.random() - 0.5) * 10 : 0;
+
+          return (
+            <Link key={href} href={href} passHref>
+              <Button
+                onMouseEnter={() => setHovered(label)}
+                onClick={() => handleNavClick(href)}
+                variant={isActive ? "secondary" : "ghost"}
+                className={cn(
+                  "brutalist-button w-full justify-center transition-transform duration-100",
+                  isActive && "bg-secondary text-secondary-foreground"
+                )}
+                style={{
+                  transform: `rotate(${rotate}deg) translateX(${translate}px)`
+                }}
+              >
+                {label}
+              </Button>
+            </Link>
+          )
+        })}
       </nav>
-    </header>
+    </aside>
   );
 }

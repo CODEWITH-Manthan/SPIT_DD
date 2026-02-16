@@ -84,6 +84,9 @@
   .brutalist-border-bottom {
     @apply border-b-2 border-black;
   }
+  .brutalist-border-right {
+    @apply border-r-2 border-black;
+  }
   .brutalist-shadow {
     @apply shadow-[4px_4px_0px_#000];
   }

@@ -61,7 +61,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <MemeBot />
           <Header />
           <TrustScoreMeter />
-          <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
+          <main className="p-4 md:p-8 md:ml-48" style={{padding: `calc(1rem + var(--layout-shift))`}}>
             <ReloadLoader>{children}</ReloadLoader>
           </main>
         </div>
