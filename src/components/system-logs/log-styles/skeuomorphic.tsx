@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button";
 
-export function Skeuomorphic({ logId }: { logId: string | null }) {
+export function Skeuomorphic({ logId, content }: { logId: string | null, content: string }) {
   return (
     <div className="p-8 font-sans" style={{ background: 'url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAADBJREFUGBljYCAR/v//vwYyDiA2A+I/QPwPqAXiS0D8F6gFxKeA+A9WTTMAP1QKAQBX2A/1fTmjyAAAAABJRU5ErkJggg==)', backgroundRepeat: 'repeat' }}>
       <div className="p-6 bg-white/80 rounded-2xl shadow-2xl border border-gray-300">
         <h2 className="text-2xl font-semibold text-gray-800">System Log</h2>
         <p className="text-sm text-gray-500">Entry: {logId}</p>
         <div className="mt-4 p-3 bg-gray-100 rounded-lg h-40 overflow-y-auto border border-gray-200">
-          <p className="text-gray-700">User session recorded. Analysis suggests a high degree of uncertainty in user navigation. Recommend observing for repeated patterns.</p>
+          <p className="text-gray-700">{content}</p>
         </div>
         <div className="mt-6 flex justify-center">
             <Button style={{

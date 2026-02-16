@@ -1,7 +1,6 @@
 "use client";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useSystem } from "@/hooks/use-system";
 import { useEffect, useState } from "react";
 import { Win95 } from "./log-styles/win95";
 import { AIGlass } from "./log-styles/ai-glass";
@@ -11,20 +10,24 @@ import { Skeuomorphic } from "./log-styles/skeuomorphic";
 type Era = 'win95' | 'aiGlass' | 'brutalist' | 'skeuomorphic';
 const ERAS: Era[] = ['win95', 'aiGlass', 'brutalist', 'skeuomorphic'];
 
-export function LogModal({ logId, onClose }: { logId: string | null; onClose: () => void; }) {
+type Log = { id: string; content: string };
+
+export function LogModal({ log, onClose }: { log: Log | null; onClose: () => void; }) {
   const [era, setEra] = useState<Era>('brutalist');
+  const logId = log?.id;
 
   useEffect(() => {
-    if (logId && logId !== 'ARCHIVE_LOCKED') {
+    if (log && log.id !== 'ARCHIVE_LOCKED') {
       const randomEra = ERAS[Math.floor(Math.random() * ERAS.length)];
       setEra(randomEra);
     }
-  }, [logId]);
+  }, [log]);
 
-  const isOpen = logId !== null;
+  const isOpen = log !== null;
 
   const renderContent = () => {
-    if(logId === 'ARCHIVE_LOCKED') {
+    if(!log) return null;
+    if(log.id === 'ARCHIVE_LOCKED') {
       return (
         <div className="p-8 bg-destructive text-destructive-foreground text-center">
           <h2 className="text-4xl font-bold">ACCESS DENIED</h2>
@@ -33,11 +36,13 @@ export function LogModal({ logId, onClose }: { logId: string | null; onClose: ()
       );
     }
 
+    const content = log.content || "Log content corrupted. Please reboot.";
+
     switch (era) {
-      case 'win95': return <Win95 logId={logId} />;
-      case 'aiGlass': return <AIGlass logId={logId} />;
-      case 'brutalist': return <Brutalist logId={logId} />;
-      case 'skeuomorphic': return <Skeuomorphic logId={logId} />;
+      case 'win95': return <Win95 logId={logId} content={content} />;
+      case 'aiGlass': return <AIGlass logId={logId} content={content} />;
+      case 'brutalist': return <Brutalist logId={logId} content={content} />;
+      case 'skeuomorphic': return <Skeuomorphic logId={logId} content={content} />;
       default: return <p>Loading log data...</p>;
     }
   };

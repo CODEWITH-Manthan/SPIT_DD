@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-export function Win95({ logId }: { logId: string | null }) {
+export function Win95({ logId, content }: { logId: string | null, content: string }) {
   return (
     <div className="font-sans bg-[#c0c0c0] text-black p-1 border-2 border-t-white border-l-white border-r-black border-b-black">
       <div className="p-4 border-2 border-t-black border-l-black border-r-white border-b-white">
@@ -12,7 +12,7 @@ export function Win95({ logId }: { logId: string | null }) {
           </div>
         </div>
         <div className="my-4 h-48 p-2 bg-white border-2 border-t-black border-l-black border-r-white border-b-white overflow-y-scroll">
-          <p>SYSTEM LOG: Data integrity scan complete. User engagement metrics show a 7.3% deviation from expected parameters. Cognitive load appears to be higher than baseline. Recommend monitoring for further anomalies.</p>
+          <p>SYSTEM LOG: {content}</p>
           <p>...</p>
           <p>END OF LOG.</p>
         </div>
