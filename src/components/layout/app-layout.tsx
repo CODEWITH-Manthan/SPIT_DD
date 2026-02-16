@@ -7,6 +7,7 @@ import { TrustScoreMeter } from "../features/trust-score-meter";
 import { CustomCursor } from "./custom-cursor";
 import { ChaosWrapper } from "../features/chaos-wrapper";
 import { FakeAIAssistant } from "../features/fake-ai-assistant";
+import { MemeBot } from "../features/meme-bot";
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ReloadLoader } from "../features/reload-loader";
@@ -57,6 +58,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         >
           <CustomCursor />
           <FakeAIAssistant />
+          <MemeBot />
           <Header />
           <TrustScoreMeter />
           <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
