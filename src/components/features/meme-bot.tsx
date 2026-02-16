@@ -27,7 +27,7 @@ const memeStyles = {
   },
   default: {
       font: "font-pixel",
-      className: "bg-background text-foreground",
+      className: "bg-primary text-primary-foreground",
       position: "bottom-10 left-10",
       template: (text: string) => text,
   }
