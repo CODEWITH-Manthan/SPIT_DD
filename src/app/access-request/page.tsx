@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select";
 import { useSystem } from "@/hooks/use-system";
 import { useState } from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, Controller } from "react-hook-form";
 
 type Inputs = {
   name: string;
@@ -16,7 +16,7 @@ type Inputs = {
 
 export default function AccessRequestPage() {
   const { decreaseTrust, triggerCritique } = useSystem();
-  const { register, handleSubmit, formState: { errors } } = useForm<Inputs>();
+  const { register, handleSubmit, control, formState: { errors } } = useForm<Inputs>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
 
@@ -61,34 +61,41 @@ export default function AccessRequestPage() {
 
         <div className="space-y-2">
           <Label>DEPARTMENT</Label>
-          <Select onValueChange={() => {}}>
-            <SelectTrigger className="bg-background brutalist-border">
-              <SelectValue placeholder="Select..." />
-            </SelectTrigger>
-            <SelectContent className="brutalist-border">
-              <SelectItem value="eng">ENGINEERING</SelectItem>
-              <SelectItem value="ops">OPERATIONS</SelectItem>
-              <SelectItem value="rd">
-                <Select>
-                    <SelectTrigger className="w-[calc(100%-1rem)] ml-4 border-none focus:ring-0">
-                        <SelectValue placeholder="R&D" />
-                    </SelectTrigger>
-                    <SelectContent className="brutalist-border">
-                        <SelectItem value="rd-1">SUB-DIVISION-ALPHA</SelectItem>
-                        <SelectItem value="rd-2">SUB-DIVISION-BETA</SelectItem>
-                    </SelectContent>
-                </Select>
-              </SelectItem>
-              <SelectItem value="hr">HUMAN RESOURCES</SelectItem>
-            </SelectContent>
-          </Select>
+          <Controller
+            name="department"
+            control={control}
+            rules={{ required: "A department must be selected." }}
+            render={({ field }) => (
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger className="bg-background brutalist-border">
+                  <SelectValue placeholder="Select..." />
+                </SelectTrigger>
+                <SelectContent className="brutalist-border">
+                  <SelectItem value="eng">ENGINEERING</SelectItem>
+                  <SelectItem value="ops">OPERATIONS</SelectItem>
+                  <SelectGroup>
+                    <SelectLabel>R&D</SelectLabel>
+                    <SelectItem value="rd-alpha">SUB-DIVISION-ALPHA</SelectItem>
+                    <SelectItem value="rd-beta">SUB-DIVISION-BETA</SelectItem>
+                  </SelectGroup>
+                  <SelectItem value="hr">HUMAN RESOURCES</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.department && <p className="text-destructive text-sm" style={{fontSize: 'calc(var(--font-size-modifier, 1) * 0.8rem)'}}>{errors.department.message}</p>}
         </div>
         
-        <div className="flex justify-between items-center">
-            <Button type="submit" disabled={isSubmitting} className="brutalist-button bg-destructive hover:bg-destructive/80 text-destructive-foreground">
-                Cancel
+        <div>
+          <div className="flex justify-end items-center gap-4">
+            <Button type="button" variant="destructive" onClick={() => triggerCritique('form interaction', 'clicked cancel')} className="brutalist-button">
+                CANCEL
             </Button>
-            {submitMessage && <p className="font-bold">{submitMessage}</p>}
+            <Button type="submit" disabled={isSubmitting} className="brutalist-button">
+                SUBMIT
+            </Button>
+          </div>
+          {submitMessage && <p className="text-center font-bold mt-4">{submitMessage}</p>}
         </div>
       </form>
     </div>
