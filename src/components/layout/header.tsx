@@ -15,7 +15,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { triggerAd, switchFont, isLightMode, toggleLightMode } = useSystem();
+  const { triggerAd, switchFont } = useSystem();
   
   const handleNavClick = (href: string) => {
     if(href !== pathname) {
@@ -47,9 +47,6 @@ export function Header() {
             )
           })}
         </div>
-        <Button onClick={toggleLightMode} className="brutalist-button">
-          {isLightMode ? "Light Mode" : "Dark Mode"}
-        </Button>
       </nav>
     </header>
   );
