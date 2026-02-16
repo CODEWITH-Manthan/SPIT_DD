@@ -46,6 +46,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="h-screen w-screen overflow-hidden bg-black text-accent">
         {children}
         <CustomCursor />
+        <MemeBot />
       </main>
     )
   }

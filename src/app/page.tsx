@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Progress } from "@/components/ui/progress";
+import { useSystem } from "@/hooks/use-system";
 
 const bootLines = [
   "initializing unstable_interface.exe",
@@ -20,6 +21,8 @@ export default function BootPage() {
   const [lines, setLines] = useState<string[]>([]);
   const [progress, setProgress] = useState(100);
   const router = useRouter();
+  const { triggerMemeBot } = useSystem();
+  const memeBotTriggered = useRef(false);
 
   useEffect(() => {
     const lineInterval = setInterval(() => {
@@ -34,6 +37,14 @@ export default function BootPage() {
 
     return () => clearInterval(lineInterval);
   }, []);
+
+  useEffect(() => {
+    const lastLine = lines[lines.length - 1];
+    if (lastLine?.includes("scanning user behavior") && !memeBotTriggered.current) {
+      triggerMemeBot("initial user scan");
+      memeBotTriggered.current = true;
+    }
+  }, [lines, triggerMemeBot]);
 
   useEffect(() => {
     if (lines.length >= bootLines.length) {
