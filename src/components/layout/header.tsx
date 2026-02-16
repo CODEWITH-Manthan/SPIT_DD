@@ -26,9 +26,9 @@ export function Header() {
 
   return (
     <header className="p-4 brutalist-border-bottom transform -rotate-1 origin-top-left w-[101vw] -ml-1 -mt-1 bg-background" style={{ opacity: 'var(--button-opacity)' }}>
-      <nav className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <h1 className="text-lg font-bold">SYSTEM://UNSTABLE_INTERFACE</h1>
+      <nav className="flex items-center justify-between flex-wrap gap-4 w-full">
+        <h1 className="text-lg font-bold">SYSTEM://UNSTABLE_INTERFACE</h1>
+        <div className="flex items-center gap-2 flex-wrap justify-center">
           {navLinks.map(({ href, label }) => {
             const isActive = pathname.startsWith(href);
             return (
