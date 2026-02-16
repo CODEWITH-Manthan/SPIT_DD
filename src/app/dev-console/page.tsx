@@ -1,0 +1,134 @@
+"use client";
+
+import { useState, useRef, useEffect } from 'react';
+import { useSystem } from '@/hooks/use-system';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useRouter } from 'next/navigation';
+
+const commands = [
+  'open log_01',
+  'execute experiment_02',
+  'access trust_score',
+  'system_status',
+  'help',
+  'clear',
+];
+
+export default function DevConsolePage() {
+  const { decreaseTrust, trustScore, triggerCritique } = useSystem();
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState<string[]>(['SYSTEM://UNSTABLE_INTERFACE [Version 0.1.0]', 'Type "help" for a list of commands.']);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const endOfHistoryRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    document.documentElement.classList.add('dark');
+    inputRef.current?.focus();
+    return () => {
+      document.documentElement.classList.remove('dark');
+    };
+  }, []);
+
+  useEffect(() => {
+    endOfHistoryRef.current?.scrollIntoView({ behavior: 'auto' });
+  }, [history]);
+
+  const handleCommand = (cmd: string) => {
+    const newHistory = [...history, `> ${cmd}`];
+    setIsExecuting(true);
+
+    setTimeout(() => {
+      let output: string[] = [];
+      switch (cmd.toLowerCase()) {
+        case 'help':
+          output = ['Available commands:', ...commands.map(c => `- ${c}`)];
+          break;
+        case 'clear':
+          setHistory([]);
+          setIsExecuting(false);
+          return;
+        case 'open log_01':
+        case 'open log_02':
+        case 'open log_03':
+          output = ['Executing...'];
+          router.push('/system-logs');
+          break;
+        case 'execute experiment_02':
+          output = ['Executing...'];
+          router.push('/experiments');
+          break;
+        case 'access trust_score':
+          output = [`Current Trust Score: ${trustScore}`];
+          break;
+        case 'system_status':
+          output = [
+            'STATUS: NOMINAL... MOSTLY',
+            `TRUST_SCORE: ${trustScore}`,
+            `ANOMALIES_DETECTED: ${100 - trustScore > 0 ? 'YES' : 'NO'}`,
+          ];
+          break;
+        default:
+          output = ['command not recognized. try harder.'];
+          decreaseTrust(5, 'wrong console command');
+          triggerCritique('input', 'submitted incorrect command');
+          break;
+      }
+
+      setHistory([...newHistory, ...output]);
+      setIsExecuting(false);
+      setInput('');
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }, Math.random() * 2000 + 1000); // Chaos delay
+  };
+
+  const onFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (input.trim() && !isExecuting) {
+      handleCommand(input.trim());
+    }
+  };
+  
+  const handleCommandClick = (cmd: string) => {
+    if (!isExecuting) {
+      setInput(cmd);
+      handleCommand(cmd);
+    }
+  }
+
+  return (
+    <div className="h-[calc(100vh-150px)] flex flex-col font-pixel text-lg bg-black text-accent p-4 scanlines" onClick={() => inputRef.current?.focus()}>
+      <div className="flex-grow overflow-y-auto pr-4">
+        {history.map((line, index) => (
+          <p key={index} className="whitespace-pre-wrap">{line}</p>
+        ))}
+        {isExecuting && <p>Executing...</p>}
+        <div ref={endOfHistoryRef} />
+      </div>
+      <div className="flex items-center gap-4 mt-4">
+        <p>&gt;</p>
+        <form onSubmit={onFormSubmit} className="flex-grow">
+          <Input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={isExecuting}
+            className="w-full bg-transparent border-none focus-visible:ring-0 focus:outline-none text-accent p-0 m-0 h-auto text-lg"
+            autoComplete="off"
+            spellCheck="false"
+          />
+        </form>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {commands.map(cmd => (
+          <Button key={cmd} onClick={() => handleCommandClick(cmd)} variant="outline" size="sm" disabled={isExecuting} className="brutalist-button bg-transparent hover:bg-accent hover:text-black">
+            {cmd}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}

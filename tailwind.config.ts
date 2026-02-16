@@ -10,9 +10,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
-        code: ['monospace'],
+        sans: ['Arial', 'sans-serif'],
+        mono: ['Source Code Pro', 'monospace'],
+        serif: ['Noto Serif', 'serif'],
+        pixel: ['VT323', 'monospace'],
+        comic: ['Comic Sans MS', 'cursive'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -88,10 +90,21 @@ export default {
             height: '0',
           },
         },
+        flicker: {
+          '0%': { opacity: '1' },
+          '50%': { opacity: '0.8', transform: 'skewX(2deg)' },
+          '100%': { opacity: '1' },
+        },
+        scan: {
+          from: { backgroundPositionY: '0' },
+          to: { backgroundPositionY: '200px' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'flicker': 'flicker 0.1s infinite',
+        'scan': 'scan 10s linear infinite',
       },
     },
   },
