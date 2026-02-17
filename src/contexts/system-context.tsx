@@ -21,6 +21,15 @@ type SystemContextType = {
 export const SystemContext = createContext<SystemContextType | undefined>(undefined);
 
 const FONT_TYPES: FontType[] = ['monospace', 'serif', 'pixel', 'comic'];
+const DISRUPTION_MESSAGES = [
+    "UNAUTHORIZED_ACTION_DETECTED",
+    "SYSTEM_INTEGRITY_COMPROMISED",
+    "CORRUPTION_IMMINENT",
+    "DATA_STREAM_INTERRUPTED",
+    "SECURITY_PROTOCOL_BREACHED",
+    "USER_ERROR_LOGGED",
+    "COMPLIANCE_DEVIATION_NOTED"
+];
 
 export function SystemProvider({ children }: { children: ReactNode }) {
   const [trustScore, setTrustScore] = useState(100);
@@ -28,6 +37,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   const [isLightMode, setIsLightMode] = useState(false);
   const [showAd, setShowAd] = useState(false);
   const { toast } = useToast();
+  const alertInterval = useRef<NodeJS.Timeout | null>(null);
 
   const lastClickTime = useRef(0);
   const lastMousePos = useRef({ x: 0, y: 0 });
@@ -121,6 +131,42 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       if(typingTimer.current) clearTimeout(typingTimer.current);
     };
   }, [decreaseTrust, triggerCritique]);
+
+  useEffect(() => {
+    if (alertInterval.current) {
+        clearInterval(alertInterval.current);
+        alertInterval.current = null;
+    }
+
+    let intervalTime: number;
+
+    if (trustScore < 20) {
+        intervalTime = 2000;
+    } else if (trustScore < 50) {
+        intervalTime = 5000;
+    } else if (trustScore < 70) {
+        intervalTime = 10000;
+    } else {
+        return; // No alerts if trust score is high enough
+    }
+
+    alertInterval.current = setInterval(() => {
+        const message = DISRUPTION_MESSAGES[Math.floor(Math.random() * DISRUPTION_MESSAGES.length)];
+        toast({
+            title: "SYSTEM_ALERT",
+            description: message,
+            variant: 'destructive',
+            duration: intervalTime - 500,
+        });
+    }, intervalTime);
+
+    return () => {
+        if (alertInterval.current) {
+            clearInterval(alertInterval.current);
+        }
+    };
+  }, [trustScore, toast]);
+
 
   const value = {
     trustScore,
