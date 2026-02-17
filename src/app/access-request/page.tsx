@@ -41,7 +41,7 @@ export default function FeedbackPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto dark scanlines relative">
       <h1 className="text-4xl font-bold mb-8 brutalist-border-bottom">FEEDBACK_TERMINAL</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 p-8 brutalist-border brutalist-shadow bg-secondary text-secondary-foreground">

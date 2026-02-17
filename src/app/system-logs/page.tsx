@@ -38,7 +38,7 @@ export default function SystemLogsPage() {
   };
   
   return (
-    <div className="p-4">
+    <div className="p-4 dark scanlines relative">
       <h1 className="text-4xl font-bold mb-8 brutalist-border-bottom">SYSTEM_LOGS/</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {logs.map((log) => (

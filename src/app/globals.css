@@ -79,16 +79,16 @@
 
 @layer utilities {
   .brutalist-border {
-    @apply border-2 border-black;
+    @apply border-2 border-border;
   }
   .brutalist-border-bottom {
-    @apply border-b-2 border-black;
+    @apply border-b-2 border-border;
   }
   .brutalist-border-right {
-    @apply border-r-2 border-black;
+    @apply border-r-2 border-border;
   }
   .brutalist-shadow {
-    @apply shadow-[4px_4px_0px_#000];
+    @apply shadow-[4px_4px_0px_hsl(var(--border))];
   }
   .brutalist-button {
     @apply brutalist-border brutalist-shadow active:shadow-none active:translate-x-1 active:translate-y-1 transition-all;
