@@ -7,7 +7,7 @@ import React, { useState, useEffect } from "react";
 export function CustomCursor() {
   const [position, setPosition] = useState({ x: -100, y: -100 });
   const [size, setSize] = useState(24);
-  const { trustScore } = useSystem();
+  const { trustScore, isLightMode } = useSystem();
 
   useEffect(() => {
     const updatePosition = (e: MouseEvent) => {
@@ -32,7 +32,7 @@ export function CustomCursor() {
     top: `${position.y}px`,
     width: `${size}px`,
     height: `${size}px`,
-    borderColor: 'hsl(var(--accent))',
+    borderColor: isLightMode ? 'hsl(var(--foreground))' : 'hsl(var(--accent))',
   };
 
   return (
