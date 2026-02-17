@@ -10,7 +10,7 @@ import { useState } from "react";
 const navLinks = [
   { href: "/dev-console", label: "DEV_CONSOLE" },
   { href: "/system-logs", label: "SYSTEM_LOGS" },
-  { href: "/experiments", label: "EXPERIMENTS" },
+  { href: "/experiments", label: "GAME" },
   { href: "/access-request", label: "FEEDBACK" },
 ];
 

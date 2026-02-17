@@ -9,7 +9,7 @@ import { getConsoleResponse } from '@/ai/flows/meme-bot-flow';
 
 const commands = [
   'open log_01',
-  'execute experiment_02',
+  'play_game',
   'access trust_score',
   'system_status',
   'help',
@@ -54,7 +54,7 @@ export default function DevConsolePage() {
         output = ['Executing...'];
         router.push('/system-logs');
         break;
-      case 'execute experiment_02':
+      case 'play_game':
         output = ['Executing...'];
         router.push('/experiments');
         break;
