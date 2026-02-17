@@ -3,227 +3,213 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 // Game constants
-const GRAVITY = 0.5;
-const JUMP_FORCE = -12;
-const DINO_WIDTH = 30;
-const DINO_HEIGHT = 50;
-const DINO_DUCK_HEIGHT = 25;
-const DINO_BOTTOM = 50;
 const GAME_WIDTH = 800;
-const OBSTACLE_MIN_GAP = 200;
-const OBSTACLE_MAX_GAP = 500;
-const GAME_SPEED_START = 6;
-const GAME_SPEED_ACCELERATE = 0.0005;
+const GAME_HEIGHT = 600;
+const BIRD_SIZE = 30;
+const GRAVITY = 0.5;
+const JUMP_FORCE = -8;
+const PIPE_WIDTH = 80;
+const PIPE_GAP = 200;
+const PIPE_SPEED = 4;
+const PIPE_INTERVAL = 1500; // ms
 
-const Dino = ({ dinoState, dinoY }: { dinoState: string; dinoY: number }) => {
-    const isDucking = dinoState === 'ducking';
-    return (
-        <div
-            className="absolute bg-foreground"
-            style={{
-                width: DINO_WIDTH,
-                height: isDucking ? DINO_DUCK_HEIGHT : DINO_HEIGHT,
-                left: 50,
-                bottom: dinoY,
-                transition: 'height 0.1s ease-out',
-            }}
-        />
-    );
-};
-
-const Obstacle = ({ x, width, height, isBird }: { x: number; width: number; height: number; isBird?: boolean }) => (
+const Bird = ({ birdPosition }: { birdPosition: number }) => (
     <div
-        className="absolute bg-destructive"
+        className="absolute bg-secondary rounded-full"
         style={{
-            width,
-            height,
-            left: x,
-            bottom: isBird ? DINO_BOTTOM + 25 : DINO_BOTTOM,
+            width: BIRD_SIZE,
+            height: BIRD_SIZE,
+            left: 50,
+            top: birdPosition,
+            transition: 'transform 0.1s linear',
         }}
     />
 );
 
+const Pipe = ({ x, topHeight }: { x: number; topHeight: number }) => (
+    <>
+        <div
+            className="absolute bg-accent brutalist-border"
+            style={{
+                left: x,
+                top: 0,
+                width: PIPE_WIDTH,
+                height: topHeight,
+            }}
+        />
+        <div
+            className="absolute bg-accent brutalist-border"
+            style={{
+                left: x,
+                top: topHeight + PIPE_GAP,
+                width: PIPE_WIDTH,
+                height: GAME_HEIGHT - topHeight - PIPE_GAP,
+            }}
+        />
+    </>
+);
 
-export function DinoGame() {
+export function DinoGame() { // Kept name to avoid breaking import
     const [gameState, setGameState] = useState<'waiting' | 'playing' | 'gameOver'>('waiting');
-    const [dinoY, setDinoY] = useState(DINO_BOTTOM);
-    const [dinoVelocityY, setDinoVelocityY] = useState(0);
-    const [dinoState, setDinoState] = useState('running');
-    const [obstacles, setObstacles] = useState<{ x: number; width: number; height: number; isBird?: boolean }[]>([]);
+    const [birdPosition, setBirdPosition] = useState(GAME_HEIGHT / 2 - BIRD_SIZE / 2);
+    const [birdVelocity, setBirdVelocity] = useState(0);
+    const [pipes, setPipes] = useState<{ x: number; topHeight: number; passed: boolean }[]>([]);
     const [score, setScore] = useState(0);
     const [highScore, setHighScore] = useState(0);
-    const [gameSpeed, setGameSpeed] = useState(GAME_SPEED_START);
 
     const gameLoopRef = useRef<number>();
-    const lastTimeRef = useRef<number | null>(null);
-
-    const gameContainerRef = useRef<HTMLDivElement>(null);
+    const pipeTimerRef = useRef<NodeJS.Timeout>();
 
     const startGame = useCallback(() => {
         setGameState('playing');
-        setDinoY(DINO_BOTTOM);
-        setDinoVelocityY(0);
-        setDinoState('running');
-        setObstacles([]);
+        setBirdPosition(GAME_HEIGHT / 2 - BIRD_SIZE / 2);
+        setBirdVelocity(0);
+        setPipes([]);
         setScore(0);
-        setGameSpeed(GAME_SPEED_START);
-        lastTimeRef.current = null;
         if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
+        if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
         gameLoopRef.current = requestAnimationFrame(gameLoop);
+        pipeTimerRef.current = setInterval(addPipe, PIPE_INTERVAL);
     }, []);
 
-    const gameLoop = useCallback((time: number) => {
-        if (lastTimeRef.current == null) {
-            lastTimeRef.current = time;
-            gameLoopRef.current = requestAnimationFrame(gameLoop);
-            return;
+    const gameOver = useCallback(() => {
+        setGameState('gameOver');
+        if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
+        if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
+        if (score > highScore) {
+            setHighScore(score);
         }
+    }, [score, highScore]);
+    
+    const addPipe = () => {
+        const topHeight = Math.random() * (GAME_HEIGHT - PIPE_GAP - 100) + 50;
+        setPipes(prev => [...prev, { x: GAME_WIDTH, topHeight, passed: false }]);
+    };
+    
+    const gameLoop = useCallback(() => {
+        // Update bird position
+        let newVelocity = 0;
+        setBirdVelocity(v => {
+            newVelocity = v + GRAVITY;
+            return newVelocity;
+        });
 
-        const deltaTime = time - lastTimeRef.current;
-        lastTimeRef.current = time;
-
-        // Update Dino
-        let newVelocityY = dinoVelocityY;
-        let newDinoY = dinoY;
-        if (dinoState === 'jumping' || newDinoY > DINO_BOTTOM) {
-            newVelocityY += GRAVITY * (deltaTime / 16);
-            newDinoY -= newVelocityY * (deltaTime / 16);
-        }
-
-        if (newDinoY <= DINO_BOTTOM) {
-            newDinoY = DINO_BOTTOM;
-            newVelocityY = 0;
-            if (dinoState === 'jumping') {
-                setDinoState('running');
+        setBirdPosition(p => {
+            const newPos = p + newVelocity;
+            // Ground and ceiling collision
+            if (newPos > GAME_HEIGHT - BIRD_SIZE || newPos < 0) {
+                gameOver();
+                return p;
             }
-        }
-        
-        setDinoY(newDinoY);
-        setDinoVelocityY(newVelocityY);
+            return newPos;
+        });
 
-        // Update Speed & Score
-        setGameSpeed(prev => prev + GAME_SPEED_ACCELERATE * deltaTime);
-        setScore(prev => prev + deltaTime * 0.01);
+        // Update pipe positions and score
+        let pipesOnScreen : { x: number; topHeight: number; passed: boolean }[] = [];
+        let scoreUpdated = false;
+        setPipes(prevPipes => {
+             pipesOnScreen = prevPipes
+                .map(pipe => ({ ...pipe, x: pipe.x - PIPE_SPEED }))
+                .filter(pipe => pipe.x > -PIPE_WIDTH);
 
-        // Update Obstacles
-        let newObstacles = obstacles
-            .map(obs => ({ ...obs, x: obs.x - gameSpeed * (deltaTime / 16) }))
-            .filter(obs => obs.x > -obs.width);
+            // Collision detection and score update
+            const birdRect = { x: 50, y: birdPosition, width: BIRD_SIZE, height: BIRD_SIZE };
+            for (const pipe of pipesOnScreen) {
+                const topPipeRect = { x: pipe.x, y: 0, width: PIPE_WIDTH, height: pipe.topHeight };
+                const bottomPipeRect = { x: pipe.x, y: pipe.topHeight + PIPE_GAP, width: PIPE_WIDTH, height: GAME_HEIGHT - pipe.topHeight - PIPE_GAP };
 
-        const lastObstacle = newObstacles[newObstacles.length - 1];
-        if (!lastObstacle || (GAME_WIDTH - lastObstacle.x) > (OBSTACLE_MIN_GAP + Math.random() * (OBSTACLE_MAX_GAP - OBSTACLE_MIN_GAP))) {
-            const isBird = score > 300 && Math.random() < 0.2;
-            newObstacles.push({
-                x: GAME_WIDTH,
-                width: isBird ? 35 : 15 + Math.random() * 20,
-                height: isBird ? 20 : 20 + Math.random() * 30,
-                isBird: isBird
-            });
-        }
-        setObstacles(newObstacles);
-
-        // Collision Detection
-        const dinoRect = {
-            x: 50,
-            y: newDinoY,
-            width: DINO_WIDTH,
-            height: dinoState === 'ducking' ? DINO_DUCK_HEIGHT : DINO_HEIGHT,
-        };
-
-        for (const obs of newObstacles) {
-            const obsRect = {
-                x: obs.x,
-                y: obs.isBird ? DINO_BOTTOM + 25 : DINO_BOTTOM,
-                width: obs.width,
-                height: obs.height,
-            };
-
-            if (
-                dinoRect.x < obsRect.x + obsRect.width &&
-                dinoRect.x + dinoRect.width > obsRect.x &&
-                dinoRect.y < obsRect.y + obsRect.height &&
-                dinoRect.height + dinoRect.y > obsRect.y
-            ) {
-                setGameState('gameOver');
-                if (score > highScore) {
-                    setHighScore(score);
+                if (
+                    (birdRect.x < topPipeRect.x + topPipeRect.width &&
+                     birdRect.x + birdRect.width > topPipeRect.x &&
+                     birdRect.y < topPipeRect.y + topPipeRect.height &&
+                     birdRect.height + birdRect.y > topPipeRect.y) ||
+                    (birdRect.x < bottomPipeRect.x + bottomPipeRect.width &&
+                     birdRect.x + birdRect.width > bottomPipeRect.x &&
+                     birdRect.y < bottomPipeRect.y + bottomPipeRect.height &&
+                     birdRect.height + birdRect.y > bottomPipeRect.y)
+                ) {
+                    gameOver();
                 }
-                if(gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
-                return;
+
+                if (!pipe.passed && pipe.x + PIPE_WIDTH < 50) {
+                    setScore(s => s + 1);
+                    scoreUpdated = true;
+                    pipe.passed = true;
+                }
             }
-        }
+
+            return pipesOnScreen;
+        });
 
         gameLoopRef.current = requestAnimationFrame(gameLoop);
+    }, [birdPosition, gameOver]);
 
-    }, [dinoY, dinoVelocityY, obstacles, score, highScore, gameSpeed, dinoState]);
 
-    const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        e.preventDefault();
-
+    const handleUserAction = useCallback(() => {
         if (gameState === 'playing') {
-            if ((e.code === 'ArrowUp' || e.code === 'Space') && dinoState === 'running') {
-                setDinoVelocityY(JUMP_FORCE);
-                setDinoState('jumping');
-            } else if (e.code === 'ArrowDown' && dinoState !== 'jumping') {
-                setDinoState('ducking');
-            }
-        } else if (e.code === 'ArrowUp' || e.code === 'Space') {
-             startGame();
+            setBirdVelocity(JUMP_FORCE);
+        } else if (gameState !== 'playing') {
+            startGame();
         }
-    }, [gameState, dinoState, startGame]);
-
-    const handleKeyUp = useCallback((e: KeyboardEvent) => {
-        if (gameState === 'playing' && e.code === 'ArrowDown' && dinoState === 'ducking') {
-            setDinoState('running');
-        }
-    }, [gameState, dinoState]);
+    }, [gameState, startGame]);
 
     useEffect(() => {
-        window.addEventListener('keydown', handleKeyDown);
-        window.addEventListener('keyup', handleKeyUp);
-        
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-            window.removeEventListener('keyup', handleKeyUp);
-            if (gameLoopRef.current) {
-                cancelAnimationFrame(gameLoopRef.current);
+        const handleKeyPress = (e: KeyboardEvent) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleUserAction();
             }
         };
-    }, [handleKeyDown, handleKeyUp]);
-    
+
+        const handleMouseClick = (e: MouseEvent) => {
+             if ((e.target as HTMLElement).closest('.brutalist-border')) {
+                 e.preventDefault();
+                 handleUserAction();
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyPress);
+        document.addEventListener('click', handleMouseClick);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyPress);
+            document.removeEventListener('click', handleMouseClick);
+            if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
+            if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
+        };
+    }, [handleUserAction]);
+
     return (
-        <div ref={gameContainerRef} tabIndex={-1} className="w-full h-[400px] brutalist-border bg-background relative overflow-hidden font-pixel p-4 flex flex-col justify-between focus:outline-none">
-            <div className="flex justify-between text-2xl z-10">
-                <span>HI {Math.floor(highScore).toString().padStart(5, '0')}</span>
-                <span>{Math.floor(score).toString().padStart(5, '0')}</span>
+        <div tabIndex={-1} className="w-full h-[600px] brutalist-border bg-background relative overflow-hidden font-pixel p-4 flex flex-col justify-between focus:outline-none">
+            <div className="flex justify-between text-4xl z-10 text-white" style={{textShadow: '2px 2px 0 #000'}}>
+                <span>SCORE: {score}</span>
+                <span>HIGH SCORE: {highScore}</span>
             </div>
             
-            <div className="w-full h-full relative">
+            <div className="w-full h-full relative" style={{background: 'linear-gradient(to bottom, #87CEEB, #E0F6FF)'}}>
                 {gameState === 'playing' || gameState === 'gameOver' ? (
                     <>
-                        <Dino dinoState={dinoState} dinoY={dinoY} />
-                        {obstacles.map((obs, i) => (
-                            <Obstacle key={i} {...obs} />
+                        <Bird birdPosition={birdPosition} />
+                        {pipes.map((pipe, i) => (
+                            <Pipe key={i} {...pipe} />
                         ))}
                     </>
                 ) : null}
-
-                <div className="absolute left-0 w-full h-px bg-foreground" style={{bottom: DINO_BOTTOM-1}}/>
 
                 {gameState !== 'playing' && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center z-10">
                         {gameState === 'waiting' && (
                             <>
-                                <p className="text-2xl">EXPERIMENT_04: REFLEX_TEST</p>
-                                <p className="mt-4">USE [ARROW_UP] OR [SPACE] TO JUMP</p>
-                                <p>USE [ARROW_DOWN] TO DUCK</p>
-                                <p className="mt-8 text-lg animate-pulse">PRESS [ARROW_UP] OR [SPACE] TO BEGIN</p>
+                                <p className="text-4xl font-bold text-white" style={{textShadow: '2px 2px 0 #000'}}>FLAPPY_EXPERIMENT</p>
+                                <p className="mt-4 text-2xl text-white" style={{textShadow: '1px 1px 0 #000'}}>USE [SPACE] OR [CLICK] TO JUMP</p>
+                                <p className="mt-8 text-lg animate-pulse text-white" style={{textShadow: '1px 1px 0 #000'}}>BEGIN EVALUATION</p>
                             </>
                         )}
                         {gameState === 'gameOver' && (
                             <>
-                                <p className="text-4xl text-destructive">GAME OVER</p>
-                                <p className="mt-4">PRESS [ARROW_UP] OR [SPACE] TO RESTART</p>
+                                <p className="text-6xl text-destructive font-extrabold" style={{textShadow: '3px 3px 0 #000'}}>GAME OVER</p>
+                                <p className="mt-4 text-2xl text-white" style={{textShadow: '1px 1px 0 #000'}}>SCORE: {score}</p>
+                                <p className="mt-4 text-xl animate-pulse text-white" style={{textShadow: '1px 1px 0 #000'}}>[SPACE] OR [CLICK] TO RESTART</p>
                             </>
                         )}
                     </div>
