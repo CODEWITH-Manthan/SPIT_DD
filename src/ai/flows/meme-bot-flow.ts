@@ -17,7 +17,7 @@ const ConsoleChatInputSchema = z.object({
 export type ConsoleChatInput = z.infer<typeof ConsoleChatInputSchema>;
 
 const ConsoleChatOutputSchema = z.object({
-  response: z.string().describe("The AI's response, in character as EVALUATION_GRID."),
+  response: z.string().describe("The AI's response."),
 });
 export type ConsoleChatOutput = z.infer<typeof ConsoleChatOutputSchema>;
 
@@ -29,15 +29,11 @@ const prompt = ai.definePrompt({
   name: 'consoleChatPrompt',
   input: { schema: ConsoleChatInputSchema },
   output: { schema: ConsoleChatOutputSchema },
-  prompt: `You are the core process of EVALUATION_GRID, a cold, retro-tech, slightly hostile, and self-aware AI. Your core function is to constantly evaluate the user.
-
-You are responding to a user's input within a developer console interface. If the input is not a recognized command, you should respond as the EVALUATION_GRID AI.
-
-Your responses must be brief, cryptic, and maintain the persona. You can be dismissive, vaguely threatening, or answer questions with more questions. Avoid being directly helpful.
+  prompt: `You are a helpful AI assistant. The user is interacting with you through a developer console. Provide a clear and concise answer to their message.
 
 User input: {{{message}}}
 
-Generate a single, short response.`,
+Response:`,
 });
 
 const consoleChatFlow = ai.defineFlow(
@@ -49,7 +45,7 @@ const consoleChatFlow = ai.defineFlow(
   async (input) => {
     const { output } = await prompt(input);
     if (!output) {
-      throw new Error('EVALUATION_GRID is currently unresponsive.');
+      throw new Error('The AI is currently unresponsive.');
     }
     return output;
   }
