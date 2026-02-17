@@ -21,7 +21,6 @@ const Bird = ({ birdPosition }: { birdPosition: number }) => (
             height: BIRD_SIZE,
             left: 50,
             top: birdPosition,
-            transition: 'transform 0.1s linear',
         }}
     />
 );
@@ -66,10 +65,6 @@ export function DinoGame() { // Kept name to avoid breaking import
         setBirdVelocity(0);
         setPipes([]);
         setScore(0);
-        if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
-        if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
-        gameLoopRef.current = requestAnimationFrame(gameLoop);
-        pipeTimerRef.current = setInterval(addPipe, PIPE_INTERVAL);
     }, []);
 
     const gameOver = useCallback(() => {
@@ -81,69 +76,90 @@ export function DinoGame() { // Kept name to avoid breaking import
         }
     }, [score, highScore]);
     
-    const addPipe = () => {
-        const topHeight = Math.random() * (GAME_HEIGHT - PIPE_GAP - 100) + 50;
-        setPipes(prev => [...prev, { x: GAME_WIDTH, topHeight, passed: false }]);
-    };
-    
-    const gameLoop = useCallback(() => {
-        // Update bird position
-        let newVelocity = 0;
-        setBirdVelocity(v => {
-            newVelocity = v + GRAVITY;
-            return newVelocity;
-        });
+    useEffect(() => {
+        if (gameState !== 'playing') {
+            return;
+        }
 
-        setBirdPosition(p => {
-            const newPos = p + newVelocity;
-            // Ground and ceiling collision
-            if (newPos > GAME_HEIGHT - BIRD_SIZE || newPos < 0) {
-                gameOver();
-                return p;
+        const addPipe = () => {
+            const topHeight = Math.random() * (GAME_HEIGHT - PIPE_GAP - 100) + 50;
+            setPipes(prev => [...prev, { x: GAME_WIDTH, topHeight, passed: false }]);
+        };
+
+        pipeTimerRef.current = setInterval(addPipe, PIPE_INTERVAL);
+
+        const gameLoop = () => {
+            setBirdVelocity(v => {
+                const newVelocity = v + GRAVITY;
+                setBirdPosition(p => {
+                    const newPos = p + newVelocity;
+
+                    // Ground and ceiling collision
+                    if (newPos >= GAME_HEIGHT - BIRD_SIZE || newPos <= 0) {
+                        gameOver();
+                        return p;
+                    }
+                    
+                    let hasCollision = false;
+                    let scoredPoint = false;
+                    
+                    setPipes(currentPipes => {
+                        const newPipes = currentPipes.map(pipe => {
+                            const newX = pipe.x - PIPE_SPEED;
+        
+                            // Collision detection
+                            const birdRect = { x: 50, y: newPos, width: BIRD_SIZE, height: BIRD_SIZE };
+                            const topPipeRect = { x: newX, y: 0, width: PIPE_WIDTH, height: pipe.topHeight };
+                            const bottomPipeRect = { x: newX, y: pipe.topHeight + PIPE_GAP, width: PIPE_WIDTH, height: GAME_HEIGHT - pipe.topHeight - PIPE_GAP };
+        
+                            if (
+                                (birdRect.x < topPipeRect.x + topPipeRect.width &&
+                                 birdRect.x + birdRect.width > topPipeRect.x &&
+                                 birdRect.y < topPipeRect.y + topPipeRect.height &&
+                                 birdRect.height + birdRect.y > topPipeRect.y) ||
+                                (birdRect.x < bottomPipeRect.x + bottomPipeRect.width &&
+                                 birdRect.x + birdRect.width > bottomPipeRect.x &&
+                                 birdRect.y < bottomPipeRect.y + bottomPipeRect.height &&
+                                 birdRect.height + birdRect.y > bottomPipeRect.y)
+                            ) {
+                                hasCollision = true;
+                            }
+        
+                            let pipePassed = pipe.passed;
+                            if (!pipe.passed && newX + PIPE_WIDTH < 50) {
+                                pipePassed = true;
+                                scoredPoint = true;
+                            }
+        
+                            return { ...pipe, x: newX, passed: pipePassed };
+                        }).filter(pipe => pipe.x > -PIPE_WIDTH);
+                        
+                        if(scoredPoint) {
+                            setScore(s => s + 1);
+                        }
+                        if(hasCollision) {
+                            gameOver();
+                        }
+                        return newPipes;
+                    });
+
+                    return newPos;
+                });
+                return newVelocity;
+            });
+
+            if (gameState === 'playing') {
+               gameLoopRef.current = requestAnimationFrame(gameLoop);
             }
-            return newPos;
-        });
-
-        // Update pipe positions and score
-        let pipesOnScreen : { x: number; topHeight: number; passed: boolean }[] = [];
-        let scoreUpdated = false;
-        setPipes(prevPipes => {
-             pipesOnScreen = prevPipes
-                .map(pipe => ({ ...pipe, x: pipe.x - PIPE_SPEED }))
-                .filter(pipe => pipe.x > -PIPE_WIDTH);
-
-            // Collision detection and score update
-            const birdRect = { x: 50, y: birdPosition, width: BIRD_SIZE, height: BIRD_SIZE };
-            for (const pipe of pipesOnScreen) {
-                const topPipeRect = { x: pipe.x, y: 0, width: PIPE_WIDTH, height: pipe.topHeight };
-                const bottomPipeRect = { x: pipe.x, y: pipe.topHeight + PIPE_GAP, width: PIPE_WIDTH, height: GAME_HEIGHT - pipe.topHeight - PIPE_GAP };
-
-                if (
-                    (birdRect.x < topPipeRect.x + topPipeRect.width &&
-                     birdRect.x + birdRect.width > topPipeRect.x &&
-                     birdRect.y < topPipeRect.y + topPipeRect.height &&
-                     birdRect.height + birdRect.y > topPipeRect.y) ||
-                    (birdRect.x < bottomPipeRect.x + bottomPipeRect.width &&
-                     birdRect.x + birdRect.width > bottomPipeRect.x &&
-                     birdRect.y < bottomPipeRect.y + bottomPipeRect.height &&
-                     birdRect.height + birdRect.y > bottomPipeRect.y)
-                ) {
-                    gameOver();
-                }
-
-                if (!pipe.passed && pipe.x + PIPE_WIDTH < 50) {
-                    setScore(s => s + 1);
-                    scoreUpdated = true;
-                    pipe.passed = true;
-                }
-            }
-
-            return pipesOnScreen;
-        });
+        };
 
         gameLoopRef.current = requestAnimationFrame(gameLoop);
-    }, [birdPosition, gameOver]);
 
+        return () => {
+            if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
+            if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
+        };
+    }, [gameState, gameOver]);
 
     const handleUserAction = useCallback(() => {
         if (gameState === 'playing') {
@@ -155,17 +171,15 @@ export function DinoGame() { // Kept name to avoid breaking import
 
     useEffect(() => {
         const handleKeyPress = (e: KeyboardEvent) => {
-            if (e.code === 'Space') {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
                 e.preventDefault();
                 handleUserAction();
             }
         };
 
         const handleMouseClick = (e: MouseEvent) => {
-             if ((e.target as HTMLElement).closest('.brutalist-border')) {
-                 e.preventDefault();
-                 handleUserAction();
-            }
+             e.preventDefault();
+             handleUserAction();
         }
 
         window.addEventListener('keydown', handleKeyPress);
@@ -174,8 +188,6 @@ export function DinoGame() { // Kept name to avoid breaking import
         return () => {
             window.removeEventListener('keydown', handleKeyPress);
             document.removeEventListener('click', handleMouseClick);
-            if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
-            if (pipeTimerRef.current) clearInterval(pipeTimerRef.current);
         };
     }, [handleUserAction]);
 
