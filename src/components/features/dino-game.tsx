@@ -158,7 +158,6 @@ export function DinoGame() {
     }, [dinoY, dinoVelocityY, obstacles, score, highScore, gameSpeed, dinoState]);
 
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        if (e.target !== document.body) return;
         e.preventDefault();
 
         if (gameState === 'playing') {
@@ -174,14 +173,12 @@ export function DinoGame() {
     }, [gameState, dinoState, startGame]);
 
     const handleKeyUp = useCallback((e: KeyboardEvent) => {
-        if (e.target !== document.body) return;
         if (gameState === 'playing' && e.code === 'ArrowDown' && dinoState === 'ducking') {
             setDinoState('running');
         }
     }, [gameState, dinoState]);
 
     useEffect(() => {
-        document.body.focus();
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
         
