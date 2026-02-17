@@ -28,9 +28,9 @@ export default function ExperimentsPage() {
             </div>
             <div className="brutalist-border p-4">
                 <h2 className="font-bold text-lg text-foreground">CURRENT_EVALUATION: EXP_04</h2>
-                <p><strong>OBJECTIVE:</strong> Assess user adaptability to inverted motor control schemes.</p>
-                <p><strong>VARIABLES:</strong> Jump (ArrowDown), Duck (ArrowUp), Error Rate (Collisions).</p>
-                <p><strong>HYPOTHESIS:</strong> User will exhibit initial confusion, leading to a temporary decrease in trust, followed by adaptation and performance improvement.</p>
+                <p><strong>OBJECTIVE:</strong> Assess user reflex capabilities in a controlled environment.</p>
+                <p><strong>VARIABLES:</strong> Jump (ArrowUp/Space), Duck (ArrowDown), Score.</p>
+                <p><strong>HYPOTHESIS:</strong> User has been conditioned by standard game mechanics. Reverting to normalcy may be perceived as an anomaly.</p>
             </div>
           </div>
         </div>

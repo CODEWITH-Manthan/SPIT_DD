@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useSystem } from '@/hooks/use-system';
 
 // Game constants
 const GRAVITY = 0.5;
@@ -46,7 +45,6 @@ const Obstacle = ({ x, width, height, isBird }: { x: number; width: number; heig
 
 
 export function DinoGame() {
-    const { decreaseTrust, triggerCritique, triggerMemeBot } = useSystem();
     const [gameState, setGameState] = useState<'waiting' | 'playing' | 'gameOver'>('waiting');
     const [dinoY, setDinoY] = useState(DINO_BOTTOM);
     const [dinoVelocityY, setDinoVelocityY] = useState(0);
@@ -70,10 +68,9 @@ export function DinoGame() {
         setScore(0);
         setGameSpeed(GAME_SPEED_START);
         lastTimeRef.current = null;
-        triggerCritique('game interaction', 'initiated new game session', 'Experiment 04');
         if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
         gameLoopRef.current = requestAnimationFrame(gameLoop);
-    }, [triggerCritique]);
+    }, []);
 
     const gameLoop = useCallback((time: number) => {
         if (lastTimeRef.current == null) {
@@ -151,9 +148,6 @@ export function DinoGame() {
                 if (score > highScore) {
                     setHighScore(score);
                 }
-                decreaseTrust(5, 'failed dinosaur game experiment');
-                triggerCritique('game interaction', `crashed with a score of ${Math.floor(score)}`);
-                if (score > 1000) triggerMemeBot('epic gamer moment');
                 if(gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
                 return;
             }
@@ -161,29 +155,27 @@ export function DinoGame() {
 
         gameLoopRef.current = requestAnimationFrame(gameLoop);
 
-    }, [dinoY, dinoVelocityY, obstacles, score, highScore, gameSpeed, dinoState, decreaseTrust, triggerCritique, triggerMemeBot]);
+    }, [dinoY, dinoVelocityY, obstacles, score, highScore, gameSpeed, dinoState]);
 
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         if (e.target !== document.body) return;
         e.preventDefault();
 
         if (gameState === 'playing') {
-            if (e.code === 'ArrowDown' && dinoState === 'running') {
+            if ((e.code === 'ArrowUp' || e.code === 'Space') && dinoState === 'running') {
                 setDinoVelocityY(JUMP_FORCE);
                 setDinoState('jumping');
-                triggerCritique('input', 'used inverted jump control');
-            } else if (e.code === 'ArrowUp' && dinoState !== 'jumping') {
+            } else if (e.code === 'ArrowDown' && dinoState !== 'jumping') {
                 setDinoState('ducking');
-                triggerCritique('input', 'used inverted duck control');
             }
-        } else if (e.code === 'ArrowDown') {
+        } else if (e.code === 'ArrowUp' || e.code === 'Space') {
              startGame();
         }
-    }, [gameState, dinoState, startGame, triggerCritique]);
+    }, [gameState, dinoState, startGame]);
 
     const handleKeyUp = useCallback((e: KeyboardEvent) => {
         if (e.target !== document.body) return;
-        if (gameState === 'playing' && e.code === 'ArrowUp' && dinoState === 'ducking') {
+        if (gameState === 'playing' && e.code === 'ArrowDown' && dinoState === 'ducking') {
             setDinoState('running');
         }
     }, [gameState, dinoState]);
@@ -201,19 +193,6 @@ export function DinoGame() {
             }
         };
     }, [handleKeyDown, handleKeyUp]);
-
-    useEffect(() => {
-        const storedHighScore = localStorage.getItem('dinoHighScore_v2');
-        if (storedHighScore) {
-            setHighScore(parseFloat(storedHighScore));
-        }
-    }, []);
-
-    useEffect(() => {
-        if (highScore > 0) {
-            localStorage.setItem('dinoHighScore_v2', highScore.toString());
-        }
-    }, [highScore]);
     
     return (
         <div ref={gameContainerRef} tabIndex={-1} className="w-full h-[400px] brutalist-border bg-background relative overflow-hidden font-pixel p-4 flex flex-col justify-between focus:outline-none">
@@ -238,16 +217,16 @@ export function DinoGame() {
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center z-10">
                         {gameState === 'waiting' && (
                             <>
-                                <p className="text-2xl">EXPERIMENT_04: REVERSED_REFLEX_TEST</p>
-                                <p className="mt-4">USE [ARROW_DOWN] TO JUMP</p>
-                                <p>USE [ARROW_UP] TO DUCK</p>
-                                <p className="mt-8 text-lg animate-pulse">PRESS [ARROW_DOWN] TO BEGIN</p>
+                                <p className="text-2xl">EXPERIMENT_04: REFLEX_TEST</p>
+                                <p className="mt-4">USE [ARROW_UP] OR [SPACE] TO JUMP</p>
+                                <p>USE [ARROW_DOWN] TO DUCK</p>
+                                <p className="mt-8 text-lg animate-pulse">PRESS [ARROW_UP] OR [SPACE] TO BEGIN</p>
                             </>
                         )}
                         {gameState === 'gameOver' && (
                             <>
-                                <p className="text-4xl text-destructive">EVALUATION FAILED</p>
-                                <p className="mt-4">PRESS [ARROW_DOWN] TO RE-CALIBRATE</p>
+                                <p className="text-4xl text-destructive">GAME OVER</p>
+                                <p className="mt-4">PRESS [ARROW_UP] OR [SPACE] TO RESTART</p>
                             </>
                         )}
                     </div>
