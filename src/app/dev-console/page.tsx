@@ -25,11 +25,7 @@ export default function DevConsolePage() {
   const router = useRouter();
 
   useEffect(() => {
-    document.documentElement.classList.add('dark');
     inputRef.current?.focus();
-    return () => {
-      document.documentElement.classList.remove('dark');
-    };
   }, []);
 
   useEffect(() => {
