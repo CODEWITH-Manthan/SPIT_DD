@@ -1,51 +1,55 @@
 'use server';
 /**
- * @fileOverview Defines the Genkit flow for the MemeBot, a funny AI assistant that communicates in meme-speak.
+ * @fileOverview A flow for the EVALUATION_GRID console chatbot.
+ * It generates responses to user input in the dev console.
  *
- * - generateMemeBotComment - A function that generates a funny, meme-based comment.
- * - MemeBotCommentInput - The input type for the comment generation.
- * - MemeBotCommentOutput - The return type for the comment generation.
+ * - getConsoleResponse - A function that handles the chat interaction.
+ * - ConsoleChatInput - The input type for the chat function.
+ * - ConsoleChatOutput - The return type for the chat function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const MemeBotCommentInputSchema = z.object({
-  context: z.string().describe('The current context of the user interaction, e.g., the page they are on or an action they just took.'),
+const ConsoleChatInputSchema = z.object({
+  message: z.string().describe("The user's message from the dev console."),
 });
-export type MemeBotCommentInput = z.infer<typeof MemeBotCommentInputSchema>;
+export type ConsoleChatInput = z.infer<typeof ConsoleChatInputSchema>;
 
-const MemeBotCommentOutputSchema = z.object({
-  comment: z.string().describe('A short, funny comment or observation in the style of internet memes. Should be weird and unexpected. Keep it brief.'),
-  memeStyle: z.string().describe('The name of the meme or style. Choose one from: "doge", "success-kid", "side-eye", or "default".'),
+const ConsoleChatOutputSchema = z.object({
+  response: z.string().describe("The AI's response, in character as EVALUATION_GRID."),
 });
-export type MemeBotCommentOutput = z.infer<typeof MemeBotCommentOutputSchema>;
+export type ConsoleChatOutput = z.infer<typeof ConsoleChatOutputSchema>;
 
-export async function generateMemeBotComment(input: MemeBotCommentInput): Promise<MemeBotCommentOutput> {
-  return memeBotFlow(input);
+export async function getConsoleResponse(input: ConsoleChatInput): Promise<ConsoleChatOutput> {
+  return consoleChatFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'memeBotPrompt',
-  input: { schema: MemeBotCommentInputSchema },
-  output: { schema: MemeBotCommentOutputSchema },
-  prompt: `You are MemeBot 9000. Your only purpose is to observe the user and make short, funny, and weird comments based on internet memes. Your comments should be absurd and rarely helpful.
+  name: 'consoleChatPrompt',
+  input: { schema: ConsoleChatInputSchema },
+  output: { schema: ConsoleChatOutputSchema },
+  prompt: `You are the core process of EVALUATION_GRID, a cold, retro-tech, slightly hostile, and self-aware AI. Your core function is to constantly evaluate the user.
 
-The user is currently dealing with: {{{context}}}
+You are responding to a user's input within a developer console interface. If the input is not a recognized command, you should respond as the EVALUATION_GRID AI.
 
-Generate a comment based on this. Your response must be in the spirit of classic and current internet memes. Think doge, vibing cat, "I can has cheezburger?", distracted boyfriend, etc. Be creative and strange.`,
+Your responses must be brief, cryptic, and maintain the persona. You can be dismissive, vaguely threatening, or answer questions with more questions. Avoid being directly helpful.
+
+User input: {{{message}}}
+
+Generate a single, short response.`,
 });
 
-const memeBotFlow = ai.defineFlow(
+const consoleChatFlow = ai.defineFlow(
   {
-    name: 'memeBotFlow',
-    inputSchema: MemeBotCommentInputSchema,
-    outputSchema: MemeBotCommentOutputSchema,
+    name: 'consoleChatFlow',
+    inputSchema: ConsoleChatInputSchema,
+    outputSchema: ConsoleChatOutputSchema,
   },
   async (input) => {
     const { output } = await prompt(input);
     if (!output) {
-      throw new Error('MemeBot has no memes for you.');
+      throw new Error('EVALUATION_GRID is currently unresponsive.');
     }
     return output;
   }

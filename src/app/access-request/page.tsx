@@ -16,7 +16,7 @@ type Inputs = {
 };
 
 export default function FeedbackPage() {
-  const { decreaseTrust, triggerCritique, triggerMemeBot } = useSystem();
+  const { decreaseTrust, triggerCritique } = useSystem();
   const { handleSubmit, control, register, formState: { errors } } = useForm<Inputs>({
     defaultValues: {
       satisfaction: 50,
@@ -35,9 +35,6 @@ export default function FeedbackPage() {
         if(data.satisfaction < 30) {
           decreaseTrust(10, "negative feedback submitted");
           triggerCritique("form submission", "submitted negative feedback");
-        }
-        if (data.satisfaction > 90) {
-          triggerMemeBot("user loves the machine");
         }
         setIsSubmitting(false);
     }, Math.random() * 3000 + 2000);

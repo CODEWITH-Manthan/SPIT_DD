@@ -1,12 +1,10 @@
 "use client";
 
 import { generateAIAssistantCritique } from "@/ai/flows/fake-ai-assistant-critique";
-import { generateMemeBotComment } from "@/ai/flows/meme-bot-flow";
 import { useToast } from "@/hooks/use-toast";
 import React, { createContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
 
 type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
-type MemeBotComment = { comment: string; memeStyle: string };
 
 type SystemContextType = {
   trustScore: number;
@@ -18,9 +16,6 @@ type SystemContextType = {
   showAd: boolean;
   triggerAd: () => void;
   triggerCritique: (action: string, behavior: string, context?: string) => void;
-  memeBotComment: MemeBotComment | null;
-  triggerMemeBot: (context: string) => void;
-  clearMemeBot: () => void;
 };
 
 export const SystemContext = createContext<SystemContextType | undefined>(undefined);
@@ -32,7 +27,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   const [font, setFont] = useState<FontType>('monospace');
   const [isLightMode, setIsLightMode] = useState(true);
   const [showAd, setShowAd] = useState(false);
-  const [memeBotComment, setMemeBotComment] = useState<MemeBotComment | null>(null);
   const { toast } = useToast();
 
   const lastClickTime = useRef(0);
@@ -57,22 +51,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       console.error("AI critique failed:", error);
     }
   }, [toast]);
-  
-  const triggerMemeBot = useCallback(async (context: string) => {
-    // Prevent new meme if one is already showing
-    if (memeBotComment) return;
-
-    try {
-      const result = await generateMemeBotComment({ context });
-      setMemeBotComment(result);
-    } catch (error) {
-      console.error("MemeBot generation failed:", error);
-    }
-  }, [memeBotComment]);
-
-  const clearMemeBot = useCallback(() => {
-    setMemeBotComment(null);
-  }, []);
 
   const switchFont = useCallback(() => {
     setFont(prevFont => {
@@ -96,9 +74,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     const handleDoubleClick = () => {
       decreaseTrust(5, "double-click");
       triggerCritique("clicking", "erratic double-click detected");
-      if (Math.random() < 0.5) {
-        triggerMemeBot("erratic clicking behavior");
-      }
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -131,7 +106,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     const handlePopState = () => {
       decreaseTrust(10, "used back button");
       triggerCritique("navigation", "used browser back functionality", "deviation from intended flow");
-      if(Math.random() < 0.7) triggerMemeBot("user is trying to escape");
     }
 
     window.addEventListener("click", handleClick);
@@ -146,17 +120,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("popstate", handlePopState);
       if(typingTimer.current) clearTimeout(typingTimer.current);
     };
-  }, [decreaseTrust, triggerCritique, triggerMemeBot]);
-
-  // Randomly trigger MemeBot
-  useEffect(() => {
-    const memeInterval = setInterval(() => {
-        if(Math.random() < 0.1) { // 10% chance every 15s
-            triggerMemeBot("general system observation");
-        }
-    }, 15000);
-    return () => clearInterval(memeInterval);
-  }, [triggerMemeBot]);
+  }, [decreaseTrust, triggerCritique]);
 
   const value = {
     trustScore,
@@ -168,9 +132,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     showAd,
     triggerAd,
     triggerCritique,
-    memeBotComment,
-    triggerMemeBot,
-    clearMemeBot,
   };
 
   return (

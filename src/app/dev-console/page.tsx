@@ -5,6 +5,7 @@ import { useSystem } from '@/hooks/use-system';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRouter } from 'next/navigation';
+import { getConsoleResponse } from '@/ai/flows/meme-bot-flow';
 
 const commands = [
   'open log_01',
@@ -18,7 +19,7 @@ const commands = [
 export default function DevConsolePage() {
   const { decreaseTrust, trustScore, triggerCritique } = useSystem();
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>(['EVALUATION_GRID [Version 0.1.0]', 'Type "help" for a list of commands.']);
+  const [history, setHistory] = useState<string[]>(['EVALUATION_GRID [Version 0.1.0]', 'Type "help" for a list of commands. Or just type. We are listening.']);
   const [isExecuting, setIsExecuting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const endOfHistoryRef = useRef<HTMLDivElement>(null);
@@ -32,52 +33,64 @@ export default function DevConsolePage() {
     endOfHistoryRef.current?.scrollIntoView({ behavior: 'auto' });
   }, [history]);
 
-  const handleCommand = (cmd: string) => {
+  const handleCommand = async (cmd: string) => {
     const newHistory = [...history, `> ${cmd}`];
     setIsExecuting(true);
 
-    setTimeout(() => {
-      let output: string[] = [];
-      switch (cmd.toLowerCase()) {
-        case 'help':
-          output = ['Available commands:', ...commands.map(c => `- ${c}`)];
-          break;
-        case 'clear':
-          setHistory([]);
-          setIsExecuting(false);
-          return;
-        case 'open log_01':
-        case 'open log_02':
-        case 'open log_03':
-          output = ['Executing...'];
-          router.push('/system-logs');
-          break;
-        case 'execute experiment_02':
-          output = ['Executing...'];
-          router.push('/experiments');
-          break;
-        case 'access trust_score':
-          output = [`Current Trust Score: ${trustScore}`];
-          break;
-        case 'system_status':
-          output = [
-            'STATUS: NOMINAL... MOSTLY',
-            `TRUST_SCORE: ${trustScore}`,
-            `ANOMALIES_DETECTED: ${100 - trustScore > 0 ? 'YES' : 'NO'}`,
-          ];
-          break;
-        default:
-          output = ['command not recognized. try harder.'];
-          decreaseTrust(5, 'wrong console command');
-          triggerCritique('input', 'submitted incorrect command');
-          break;
-      }
+    let output: string[] = [];
+    let commandRecognized = true;
+    switch (cmd.toLowerCase()) {
+      case 'help':
+        output = ['Available commands:', ...commands.map(c => `- ${c}`)];
+        break;
+      case 'clear':
+        setHistory([]);
+        setIsExecuting(false);
+        setInput('');
+        return;
+      case 'open log_01':
+      case 'open log_02':
+      case 'open log_03':
+        output = ['Executing...'];
+        router.push('/system-logs');
+        break;
+      case 'execute experiment_02':
+        output = ['Executing...'];
+        router.push('/experiments');
+        break;
+      case 'access trust_score':
+        output = [`Current Trust Score: ${trustScore}`];
+        break;
+      case 'system_status':
+        output = [
+          'STATUS: NOMINAL... MOSTLY',
+          `TRUST_SCORE: ${trustScore}`,
+          `ANOMALIES_DETECTED: ${100 - trustScore > 0 ? 'YES' : 'NO'}`,
+        ];
+        break;
+      default:
+        commandRecognized = false;
+        break;
+    }
 
-      setHistory([...newHistory, ...output]);
-      setIsExecuting(false);
-      setInput('');
-      setTimeout(() => inputRef.current?.focus(), 0);
-    }, Math.random() * 2000 + 1000); // Chaos delay
+    if (commandRecognized) {
+      await new Promise(resolve => setTimeout(resolve, Math.random() * 500 + 200));
+    } else {
+        try {
+            decreaseTrust(2, 'unrecognized console command / chat');
+            triggerCritique('input', 'submitted unrecognized command', `Attempted: "${cmd}"`);
+            const aiResponse = await getConsoleResponse({ message: cmd });
+            output = [aiResponse.response];
+        } catch (error) {
+            console.error("Console chat failed:", error);
+            output = ["...SYSTEM_CORE_UNRESPONSIVE."];
+        }
+    }
+
+    setHistory([...newHistory, ...output]);
+    setIsExecuting(false);
+    setInput('');
+    setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   const onFormSubmit = (e: React.FormEvent) => {
