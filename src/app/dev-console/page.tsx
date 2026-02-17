@@ -9,7 +9,7 @@ import { getConsoleResponse } from '@/ai/flows/meme-bot-flow';
 
 const commands = [
   'open log_01',
-  'play_game',
+  '404',
   'access trust_score',
   'system_status',
   'help',
@@ -54,9 +54,9 @@ export default function DevConsolePage() {
         output = ['Executing...'];
         router.push('/system-logs');
         break;
-      case 'play_game':
-        output = ['Executing...'];
-        router.push('/game');
+      case '404':
+        output = ['INITIATING ANOMALY...'];
+        router.push('/this-is-not-a-real-page');
         break;
       case 'access trust_score':
         output = [`Current Trust Score: ${trustScore}`];

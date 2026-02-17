@@ -11,7 +11,6 @@ import { TerminalSquare } from "lucide-react";
 const navLinks = [
   { href: "/dev-console", label: "DEV_CONSOLE" },
   { href: "/system-logs", label: "SYSTEM_LOGS" },
-  { href: "/game", label: "GAME" },
   { href: "/access-request", label: "FEEDBACK" },
 ];
 
