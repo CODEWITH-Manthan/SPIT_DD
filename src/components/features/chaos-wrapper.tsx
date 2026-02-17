@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useSystem } from "@/hooks/use-system";
+import { cn } from "@/lib/utils";
 
 export function ChaosWrapper({ children }: { children: React.ReactNode }) {
   const { trustScore } = useSystem();
@@ -27,18 +28,18 @@ export function ChaosWrapper({ children }: { children: React.ReactNode }) {
   // Screen flicker
   useEffect(() => {
     let flickerInterval: NodeJS.Timeout;
-    if (trustScore < 70) {
+    if (trustScore < 90) { // Start flickering earlier
       flickerInterval = setInterval(() => {
         setIsFlickering(true);
-        setTimeout(() => setIsFlickering(false), 100);
-      }, Math.random() * 5000 + 3000);
+        setTimeout(() => setIsFlickering(false), Math.random() * 100 + 50);
+      }, Math.random() * 3000 + 500); // more frequent
     }
     return () => clearInterval(flickerInterval);
   }, [trustScore]);
 
 
   return (
-    <div ref={wrapperRef} className={isFlickering ? 'flicker' : ''}>
+    <div ref={wrapperRef} className={cn('glitch-effect', isFlickering ? 'flicker' : '')}>
       {children}
     </div>
   );
