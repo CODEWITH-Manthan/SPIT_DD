@@ -19,7 +19,7 @@ const commands = [
 export default function DevConsolePage() {
   const { decreaseTrust, trustScore, triggerCritique } = useSystem();
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>(['EVALUATION_GRID [Version 0.1.0]', 'Type "help" for a list of commands. Or just type. We are listening.']);
+  const [history, setHistory] = useState<string[]>(['HackerDesk [Version 0.1.0]', 'Type "help" for a list of commands. Or just type. We are listening.']);
   const [isExecuting, setIsExecuting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const endOfHistoryRef = useRef<HTMLDivElement>(null);
@@ -56,7 +56,7 @@ export default function DevConsolePage() {
         break;
       case 'play_game':
         output = ['Executing...'];
-        router.push('/experiments');
+        router.push('/game');
         break;
       case 'access trust_score':
         output = [`Current Trust Score: ${trustScore}`];

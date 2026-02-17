@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A flow for the EVALUATION_GRID console chatbot.
+ * @fileOverview A flow for the HackerDesk console chatbot.
  * It generates responses to user input in the dev console.
  *
  * - getConsoleResponse - A function that handles the chat interaction.

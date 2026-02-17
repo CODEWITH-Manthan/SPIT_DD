@@ -6,15 +6,15 @@ import { Progress } from "@/components/ui/progress";
 import { useSystem } from "@/hooks/use-system";
 
 const bootLines = [
-  "initializing evaluation_grid.exe",
+  "initializing hackerdesk.exe",
   "mounting virtual file system...",
   "allocating memory sectors...",
-  "establishing neural link...",
-  "scanning user behavior...",
-  "calibrating trust matrix...",
-  "trust score: 100",
-  "access provisional",
-  "purge sequence initiated...",
+  "establishing secure tunnel...",
+  "authenticating credentials...",
+  "loading modules...",
+  "system online",
+  "access granted",
+  "decompressing interface...",
 ];
 
 export default function BootPage() {
@@ -64,7 +64,7 @@ export default function BootPage() {
         {lines.length >= bootLines.length && (
             <div className="mt-8">
                 <Progress value={progress} className="h-6 brutalist-border border-accent bg-transparent" />
-                <p className="text-center mt-2">SYSTEM PURGE {progress}% COMPLETE</p>
+                <p className="text-center mt-2">DECOMPRESSING {progress}% COMPLETE</p>
             </div>
         )}
       </div>

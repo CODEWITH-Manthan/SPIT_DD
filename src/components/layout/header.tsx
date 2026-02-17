@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 import { useSystem } from "@/hooks/use-system";
 import { Button } from "../ui/button";
 import { useState } from "react";
+import { TerminalSquare } from "lucide-react";
 
 const navLinks = [
   { href: "/dev-console", label: "DEV_CONSOLE" },
   { href: "/system-logs", label: "SYSTEM_LOGS" },
-  { href: "/experiments", label: "GAME" },
+  { href: "/game", label: "GAME" },
   { href: "/access-request", label: "FEEDBACK" },
 ];
 
@@ -32,12 +33,14 @@ export function Header() {
       style={{ opacity: 'var(--button-opacity)' }}
       onMouseLeave={() => setHovered(null)}
     >
-      <h1 
-        className="text-lg font-bold text-center mb-12"
-        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-      >
-        EVALUATION_GRID
-      </h1>
+      <div className="flex flex-col items-center justify-center mb-12">
+        <TerminalSquare className="w-16 h-16 text-primary" />
+        <h1 
+          className="text-2xl font-bold text-center mt-2"
+        >
+          HackerDesk
+        </h1>
+      </div>
       <nav className="flex flex-col items-stretch gap-4 w-full px-4">
         {navLinks.map(({ href, label }) => {
           const isActive = pathname.startsWith(href);

@@ -5,8 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/layout/app-layout';
 
 export const metadata: Metadata = {
-  title: 'EVALUATION_GRID',
-  description: 'USER EVALUATION IN PROGRESS...',
+  title: 'HackerDesk',
+  description: 'Your personal hacking environment.',
 };
 
 export default function RootLayout({
