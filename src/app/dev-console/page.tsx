@@ -18,7 +18,7 @@ const commands = [
 export default function DevConsolePage() {
   const { decreaseTrust, trustScore, triggerCritique } = useSystem();
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>(['SYSTEM://UNSTABLE_INTERFACE [Version 0.1.0]', 'Type "help" for a list of commands.']);
+  const [history, setHistory] = useState<string[]>(['EVALUATION_GRID [Version 0.1.0]', 'Type "help" for a list of commands.']);
   const [isExecuting, setIsExecuting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const endOfHistoryRef = useRef<HTMLDivElement>(null);

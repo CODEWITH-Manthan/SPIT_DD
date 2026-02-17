@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { useSystem } from "@/hooks/use-system";
 
 const bootLines = [
-  "initializing unstable_interface.exe",
+  "initializing evaluation_grid.exe",
   "mounting virtual file system...",
   "allocating memory sectors...",
   "establishing neural link...",

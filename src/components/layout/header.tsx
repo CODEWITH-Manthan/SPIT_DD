@@ -36,7 +36,7 @@ export function Header() {
         className="text-lg font-bold text-center mb-12"
         style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
       >
-        SYSTEM://UNSTABLE_INTERFACE
+        EVALUATION_GRID
       </h1>
       <nav className="flex flex-col items-stretch gap-4 w-full px-4">
         {navLinks.map(({ href, label }) => {

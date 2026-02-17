@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/layout/app-layout';
 
 export const metadata: Metadata = {
-  title: 'SYSTEM://UNSTABLE_INTERFACE',
+  title: 'EVALUATION_GRID',
   description: 'USER EVALUATION IN PROGRESS...',
 };
 
