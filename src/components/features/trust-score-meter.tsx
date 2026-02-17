@@ -25,7 +25,7 @@ export function TrustScoreMeter() {
         <label htmlFor="trust-score" className="text-sm font-bold">TRUST SCORE:</label>
         <div className="flex items-center gap-2">
             <span className="font-bold">{trustScore}</span>
-            <Button onClick={toggleLightMode} className="brutalist-button" size="sm">
+            <Button onClick={toggleLightMode} className="brutalist-button h-7 px-2 text-xs" size="sm">
                 {isLightMode ? "LGT" : "DRK"}
             </Button>
         </div>
