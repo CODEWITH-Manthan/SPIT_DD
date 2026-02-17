@@ -42,7 +42,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (isBooting) {
     return (
-      <main className="h-screen w-screen overflow-hidden bg-black text-accent">
+      <main className="h-screen w-screen overflow-hidden bg-black text-foreground relative scanlines">
         {children}
         <CustomCursor />
       </main>
@@ -52,7 +52,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ChaosWrapper>
         <div 
-          className={cn('min-h-screen w-full transition-all duration-500', fontClass)}
+          className={cn('min-h-screen w-full transition-all duration-500 relative scanlines', fontClass)}
           style={trustStyle}
         >
           <CustomCursor />

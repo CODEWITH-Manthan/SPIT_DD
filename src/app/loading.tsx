@@ -39,10 +39,10 @@ export default function Loading() {
     }, []);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black text-accent scanlines p-8">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background text-foreground p-8">
         <div className="w-full max-w-lg text-center">
             <p className="font-pixel text-4xl animate-pulse mb-8">{text}</p>
-            <Progress value={progress} className="h-6 brutalist-border border-accent bg-transparent" />
+            <Progress value={progress} className="h-6 brutalist-border border-foreground bg-transparent" />
         </div>
     </div>
   );

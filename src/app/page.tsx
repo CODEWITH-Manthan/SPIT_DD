@@ -54,16 +54,16 @@ export default function BootPage() {
 
 
   return (
-    <div className="h-full w-full flex flex-col justify-center items-center p-8 scanlines">
+    <div className="h-full w-full flex flex-col justify-center items-center p-8">
       <div className="w-full max-w-4xl font-pixel text-2xl">
         {lines.map((line, i) => (
           <p key={i}>
-            <span className="text-accent">&gt; </span>{line}
+            <span className="text-foreground">&gt; </span>{line}
           </p>
         ))}
         {lines.length >= bootLines.length && (
             <div className="mt-8">
-                <Progress value={progress} className="h-6 brutalist-border border-accent bg-transparent" />
+                <Progress value={progress} className="h-6 brutalist-border border-foreground bg-transparent" />
                 <p className="text-center mt-2">DECOMPRESSING {progress}% COMPLETE</p>
             </div>
         )}

@@ -108,7 +108,7 @@ export default function DevConsolePage() {
   }
 
   return (
-    <div className="h-[calc(100vh-150px)] font-pixel text-lg bg-black text-accent p-4 scanlines" onClick={() => inputRef.current?.focus()}>
+    <div className="h-[calc(100vh-150px)] font-pixel text-lg p-4" onClick={() => inputRef.current?.focus()}>
       <div className="flex flex-col h-full">
         <div className="flex-grow overflow-y-auto pr-4">
           {history.map((line, index) => (
@@ -126,7 +126,7 @@ export default function DevConsolePage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isExecuting}
-              className="w-full bg-transparent border-none focus-visible:ring-0 focus:outline-none text-accent p-0 m-0 h-auto text-lg"
+              className="w-full bg-transparent border-none focus-visible:ring-0 focus:outline-none text-foreground p-0 m-0 h-auto text-lg"
               autoComplete="off"
               spellCheck="false"
             />

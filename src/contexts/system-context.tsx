@@ -25,7 +25,7 @@ const FONT_TYPES: FontType[] = ['monospace', 'serif', 'pixel', 'comic'];
 export function SystemProvider({ children }: { children: ReactNode }) {
   const [trustScore, setTrustScore] = useState(100);
   const [font, setFont] = useState<FontType>('monospace');
-  const [isLightMode, setIsLightMode] = useState(true);
+  const [isLightMode, setIsLightMode] = useState(false);
   const [showAd, setShowAd] = useState(false);
   const { toast } = useToast();
 
