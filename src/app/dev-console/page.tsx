@@ -21,6 +21,7 @@ export default function DevConsolePage() {
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>(['HackerDesk [Version 0.1.0]', 'Type "help" for a list of commands. Or just type. We are listening.']);
   const [isExecuting, setIsExecuting] = useState(false);
+  const [commandToRetry, setCommandToRetry] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const endOfHistoryRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -37,11 +38,31 @@ export default function DevConsolePage() {
     const newHistory = [...history, `> ${cmd}`];
     setIsExecuting(true);
 
+    if (commandToRetry) {
+      if (cmd !== commandToRetry) {
+        setCommandToRetry(null);
+        setHistory([...newHistory, "SEQUENCE_ABORTED."]);
+        setIsExecuting(false);
+        setInput('');
+        return;
+      }
+      setCommandToRetry(null); // Correct command entered, proceed.
+    } else {
+      // Randomly require re-typing
+      if (Math.random() < 0.25 && cmd.toLowerCase() !== 'clear') {
+        setCommandToRetry(cmd);
+        setHistory([...newHistory, "TRANSMISSION_ERROR. PLEASE_RE-ENTER_COMMAND."]);
+        setIsExecuting(false);
+        setInput('');
+        return;
+      }
+    }
+
     let output: string[] = [];
     let commandRecognized = true;
     switch (cmd.toLowerCase()) {
       case 'help':
-        output = ['Available commands:', ...commands.map(c => `- ${c}`)];
+        output = ['Help is for the weak.'];
         break;
       case 'clear':
         setHistory([]);
@@ -118,7 +139,7 @@ export default function DevConsolePage() {
           <div ref={endOfHistoryRef} />
         </div>
         <div className="flex items-center gap-4 mt-4">
-          <p>&gt;</p>
+          <p className="irregular-blink">&gt;</p>
           <form onSubmit={onFormSubmit} className="flex-grow">
             <Input
               ref={inputRef}

@@ -3,6 +3,7 @@
 import { generateAIAssistantCritique } from "@/ai/flows/fake-ai-assistant-critique";
 import { useToast } from "@/hooks/use-toast";
 import React, { createContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
+import { AreYouSureDialog } from "@/components/features/are-you-sure-dialog";
 
 type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
 type AccessLevel = 'GUEST' | 'PROVISIONAL' | 'WATCHLIST' | 'INTERNAL';
@@ -18,6 +19,8 @@ type SystemContextType = {
   triggerAd: () => void;
   triggerCritique: (action: string, behavior: string, context?: string) => void;
   accessLevel: AccessLevel;
+  showConfirmation: boolean;
+  setShowConfirmation: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 export const SystemContext = createContext<SystemContextType | undefined>(undefined);
@@ -38,6 +41,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   const [font, setFont] = useState<FontType>('monospace');
   const [isLightMode, setIsLightMode] = useState(false);
   const [showAd, setShowAd] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const { toast } = useToast();
   const alertInterval = useRef<NodeJS.Timeout | null>(null);
 
@@ -94,6 +98,16 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     setShowAd(true);
     setTimeout(() => setShowAd(false), 5000);
   };
+
+  useEffect(() => {
+    const confirmationInterval = setInterval(() => {
+        if (trustScore < 80 && !showConfirmation && Math.random() < 0.1) {
+            setShowConfirmation(true);
+        }
+    }, 15000);
+
+    return () => clearInterval(confirmationInterval);
+  }, [trustScore, showConfirmation]);
 
   useEffect(() => {
     const handleDoubleClick = () => {
@@ -194,12 +208,15 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     triggerAd,
     triggerCritique,
     accessLevel,
+    showConfirmation,
+    setShowConfirmation,
   };
 
   return (
     <SystemContext.Provider value={value}>
       {children}
       {showAd && <AdOverlay />}
+      <AreYouSureDialog />
     </SystemContext.Provider>
   );
 }

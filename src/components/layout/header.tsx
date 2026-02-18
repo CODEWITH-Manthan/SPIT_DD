@@ -34,8 +34,8 @@ export function Header() {
       {navLinks.map(({ href, label }) => {
         const isActive = pathname.startsWith(href);
         const isHovered = hovered === label;
-        const rotate = isHovered ? (Math.random() - 0.5) * 15 : 0;
-        const translate = isHovered ? (Math.random() - 0.5) * 10 : 0;
+        const rotate = isHovered ? (Math.random() - 0.5) * 25 : 0;
+        const translate = isHovered ? (Math.random() - 0.5) * 15 : 0;
 
         return (
           <Link key={href} href={href} passHref>
