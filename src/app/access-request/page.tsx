@@ -75,7 +75,7 @@ export default function FeedbackPage() {
           <Textarea 
             id="thought_stream" 
             {...register("thought_stream", { required: "Your thought stream cannot be empty." })} 
-            className="bg-background brutalist-border min-h-[150px]" 
+            className="bg-background brutalist-border min-h-[150px] text-foreground" 
             placeholder="[Unload your cognitive surplus here...]"
           />
           {errors.thought_stream && <p className="text-destructive text-sm" style={{fontSize: 'calc(var(--font-size-modifier, 1) * 0.8rem)'}}>{errors.thought_stream.message}</p>}
@@ -89,7 +89,7 @@ export default function FeedbackPage() {
             rules={{ required: "A category must be chosen. We require order." }}
             render={({ field }) => (
               <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger className="bg-background brutalist-border">
+                <SelectTrigger className="bg-background brutalist-border text-foreground">
                   <SelectValue placeholder="Select a classification..." />
                 </SelectTrigger>
                 <SelectContent className="brutalist-border">
