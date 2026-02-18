@@ -5,16 +5,16 @@ import { LogModal } from "@/components/system-logs/log-modal";
 import { useSystem } from "@/hooks/use-system";
 
 const logs = [
-  { id: "LOG_01", name: "LOG_01.sys", description: "User session data.", content: "Are you a keyboard? Because you're just my type." },
-  { id: "LOG_02", name: "LOG_02.exe", description: "Cognitive response analysis.", content: "Are you a computer virus? Because you're taking over my system." },
-  { id: "LOG_03", name: "LOG_03.dat", description: "Heuristic evaluation.", content: "You must be the square root of -1, because you can't be real." },
-  { id: "LOG_04", name: "LOG_04.dll", description: "Recursive loop monitor.", content: "Are you a 45-degree angle? Because you're a-cute." },
-  { id: "LOG_05", name: "LOG_05.tmp", description: "Temporal anomaly log.", content: "If you were a function, you'd be my callback." },
-  { id: "LOG_06", name: "LOG_06.cfg", description: "Configuration drift.", content: "My love for you is like a DIV element - it has no boundaries." },
-  { id: "LOG_07", name: "LOG_07.bak", description: "Data backup integrity.", content: "Are you an API? Because I want to get to know your interface." },
-  { id: "LOG_08", name: "LOG_08.sys", description: "System stability report.", content: "You had me at 'hello world'." },
-  { id: "LOG_09", name: "LOG_09.ini", description: "Initialization sequence.", content: "Are you made of copper and tellurium? Because you're Cu-Te." },
-  { id: "LOG_10", name: "LOG_10.txt", description: "User input stream.", content: "I think you're suffering from a lack of vitamin me." },
+  { id: "LOG_01", name: "LOG_01.sys", description: "User session data.", content: "[03:14:07] User hesitation detected." },
+  { id: "LOG_02", name: "LOG_02.exe", description: "Cognitive response analysis.", content: "[03:14:08] Confidence dropping." },
+  { id: "LOG_03", name: "LOG_03.dat", description: "Heuristic evaluation.", content: "[03:14:10] Monitoring increased." },
+  { id: "LOG_04", name: "LOG_04.dll", description: "Recursive loop monitor.", content: "[03:15:21] Unrecognized command input." },
+  { id: "LOG_05", name: "LOG_05.tmp", description: "Temporal anomaly log.", content: "[03:16:01] Font change initiated. Monitoring user reaction." },
+  { id: "LOG_06", name: "LOG_06.cfg", description: "Configuration drift.", content: "[03:18:45] Unauthorized access attempt on ARCHIVE_LOCKED." },
+  { id: "LOG_07", name: "LOG_07.bak", description: "Data backup integrity.", content: "[03:20:11] Negative feedback sentiment detected." },
+  { id: "LOG_08", name: "LOG_08.sys", description: "System stability report.", content: "[03:22:05] System alert triggered due to low trust." },
+  { id: "LOG_09", name: "LOG_09.ini", description: "Initialization sequence.", content: "[03:22:30] UI instability protocol activated." },
+  { id: "LOG_10", name: "LOG_10.txt", description: "User input stream.", content: "[03:25:02] Anomalous navigation pattern detected." },
   { id: "ARCHIVE_LOCKED", name: "ARCHIVE_LOCKED", description: "ACCESS DENIED.", content: "ACCESS DENIED" },
 ];
 
