@@ -2,10 +2,9 @@
 
 import { useSystem } from "@/hooks/use-system";
 import { Progress } from "@/components/ui/progress";
-import { Button } from "../ui/button";
 
 export function TrustScoreMeter() {
-  const { trustScore, isLightMode, toggleLightMode } = useSystem();
+  const { trustScore } = useSystem();
 
   const getGradientColor = () => {
     const red = [233, 79, 55]; // Punch Red
@@ -25,9 +24,6 @@ export function TrustScoreMeter() {
         <label htmlFor="trust-score" className="text-sm font-bold">TRUST SCORE:</label>
         <div className="flex items-center gap-2">
             <span className="font-bold">{trustScore}</span>
-            <Button onClick={toggleLightMode} className="brutalist-button h-7 px-2 text-xs" size="sm">
-                {isLightMode ? "LGT" : "DRK"}
-            </Button>
         </div>
       </div>
       <Progress 

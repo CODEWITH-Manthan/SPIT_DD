@@ -17,7 +17,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { triggerAd, switchFont } = useSystem();
+  const { triggerAd, switchFont, isLightMode, toggleLightMode } = useSystem();
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -77,6 +77,9 @@ export function Header() {
       {/* Desktop Navigation */}
       <nav className="hidden md:flex items-center gap-4">
         <NavContent />
+        <Button onClick={toggleLightMode} className="brutalist-button" size="sm">
+            {isLightMode ? "LGT" : "DRK"}
+        </Button>
       </nav>
 
       {/* Mobile Navigation */}
@@ -103,6 +106,16 @@ export function Header() {
             </Link>
             <nav className="flex flex-col items-stretch gap-4 w-full">
               <NavContent />
+              <Button
+                onClick={() => {
+                  toggleLightMode();
+                  setOpen(false);
+                }}
+                variant="ghost"
+                className="brutalist-button w-full justify-center"
+              >
+                {isLightMode ? "Dark Mode" : "Light Mode"}
+              </Button>
             </nav>
           </SheetContent>
         </Sheet>
