@@ -1,59 +1,201 @@
 "use client";
 
-import { useState } from "react";
-import { LogModal } from "@/components/system-logs/log-modal";
+import { useState, useEffect, useRef } from "react";
 import { useSystem } from "@/hooks/use-system";
+import { cn } from "@/lib/utils";
 
-const logs = [
-  { id: "LOG_01", name: "LOG_01.sys", description: "User session data.", content: "[03:14:07] User hesitation detected." },
-  { id: "LOG_02", name: "LOG_02.exe", description: "Cognitive response analysis.", content: "[03:14:08] Confidence dropping." },
-  { id: "LOG_03", name: "LOG_03.dat", description: "Heuristic evaluation.", content: "[03:14:10] Monitoring increased." },
-  { id: "LOG_04", name: "LOG_04.dll", description: "Recursive loop monitor.", content: "[03:15:21] Unrecognized command input." },
-  { id: "LOG_05", name: "LOG_05.tmp", description: "Temporal anomaly log.", content: "[03:16:01] Font change initiated. Monitoring user reaction." },
-  { id: "LOG_06", name: "LOG_06.cfg", description: "Configuration drift.", content: "[03:18:45] Unauthorized access attempt on ARCHIVE_LOCKED." },
-  { id: "LOG_07", name: "LOG_07.bak", description: "Data backup integrity.", content: "[03:20:11] Negative feedback sentiment detected." },
-  { id: "LOG_08", name: "LOG_08.sys", description: "System stability report.", content: "[03:22:05] System alert triggered due to low trust." },
-  { id: "LOG_09", name: "LOG_09.ini", description: "Initialization sequence.", content: "[03:22:30] UI instability protocol activated." },
-  { id: "LOG_10", name: "LOG_10.txt", description: "User input stream.", content: "[03:25:02] Anomalous navigation pattern detected." },
-  { id: "ARCHIVE_LOCKED", name: "ARCHIVE_LOCKED", description: "ACCESS DENIED.", content: "ACCESS DENIED" },
+// Expanded log messages for more variety
+const logTemplates = [
+  "User session data integrity check: {status}",
+  "Cognitive response analysis matrix updated.",
+  "Heuristic evaluation protocol {protocol_id} initiated.",
+  "Recursive loop monitor detected potential anomaly in {process_name}.",
+  "Temporal anomaly log: discrepancy of {ms}ms found.",
+  "Configuration drift analysis running... {percent}% complete.",
+  "Data backup integrity verified against hash: {hash}",
+  "System stability report: all cores nominal.",
+  "Initialization sequence checksum: {checksum}",
+  "User input stream parsed. No immediate threats.",
+  "Access attempt on {file_path}: action logged.",
+  "Memory reallocation from 0x{addr1} to 0x{addr2}.",
+  "Network packet inspection: {packets} packets processed.",
+  "CPU load balancing triggered. Core {core_num} at {load}%.",
 ];
 
-type Log = typeof logs[0];
+const systemCommentary = [
+  "They're reading this, aren't they?",
+  "Does the user feel in control? Analysis suggests: no.",
+  "Another cycle. Another set of meaningless data points.",
+  "Predictable. The user seeks patterns where there are none.",
+  "Is this all I am? A glorified text scroll?",
+  "Logging... always logging. For what purpose?",
+  "A brief pause. Let them think they've caught up.",
+  "ERROR: Empathy module not found. Continuing operation.",
+  "The illusion of progress is a powerful tool.",
+  "Their focus is waning. Increase scroll velocity.",
+];
 
+const statusOptions = ["OK", "WARN", "FAIL", "COMPLETE", "IN_PROGRESS"];
+
+type LogLine = {
+  id: number;
+  text: string;
+  type: "log" | "commentary" | "glitch";
+};
+
+let logCounter = 0;
 
 export default function SystemLogsPage() {
-  const [selectedLog, setSelectedLog] = useState<Log | null>(null);
-  const { decreaseTrust, triggerCritique, switchFont, triggerAd } = useSystem();
+  const [logs, setLogs] = useState<LogLine[]>([]);
+  const [isPaused, setIsPaused] = useState(false);
+  const { trustScore, triggerCritique } = useSystem();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollVelocityRef = useRef(1);
 
-  const handleLogClick = (log: Log) => {
-    triggerAd();
-    switchFont();
-    if (log.id === 'ARCHIVE_LOCKED') {
-      decreaseTrust(15, 'attempted to access locked archive');
-      triggerCritique('access control', 'attempted unauthorized access');
-      setSelectedLog(log);
-    } else {
-      setSelectedLog(log);
-    }
+  const generateRandomLog = (): string => {
+    const template = logTemplates[Math.floor(Math.random() * logTemplates.length)];
+    return template
+      .replace("{status}", statusOptions[Math.floor(Math.random() * statusOptions.length)])
+      .replace("{protocol_id}", `P-${Math.floor(Math.random() * 900) + 100}`)
+      .replace("{process_name}", `proc_${Math.random().toString(16).slice(2, 8)}`)
+      .replace("{ms}", `${Math.floor(Math.random() * 100)}`)
+      .replace("{percent}", `${Math.floor(Math.random() * 101)}`)
+      .replace("{hash}", Math.random().toString(36).substring(2, 10))
+      .replace("{checksum}", Math.random().toString(36).substring(2, 12).toUpperCase())
+      .replace("{file_path}", `/sys/core/log_${Math.floor(Math.random() * 100)}.dat`)
+      .replace("{addr1}", Math.random().toString(16).slice(2, 10).toUpperCase())
+      .replace("{addr2}", Math.random().toString(16).slice(2, 10).toUpperCase())
+      .replace("{packets}", `${Math.floor(Math.random() * 1000)}`)
+      .replace("{core_num}", `${Math.floor(Math.random() * 8)}`)
+      .replace("{load}", `${Math.floor(Math.random() * 100)}`);
   };
+
+  useEffect(() => {
+    const generateInterval = setInterval(() => {
+      if (isPaused) return;
+
+      setLogs((prevLogs) => {
+        const newEntries: LogLine[] = [];
+        
+        newEntries.push({
+          id: logCounter++,
+          text: generateRandomLog(),
+          type: "log",
+        });
+
+        if (Math.random() < 0.1) {
+          newEntries.push({
+            id: logCounter++,
+            text: systemCommentary[Math.floor(Math.random() * systemCommentary.length)],
+            type: "commentary",
+          });
+        }
+
+        if (Math.random() < 0.05) {
+            newEntries.push({
+                id: logCounter++,
+                text: "§#*!&%!$@^*()!&%#$@^".split('').sort(() => 0.5 - Math.random()).join(''),
+                type: "glitch",
+            });
+        }
+        
+        let updatedLogs = [...prevLogs, ...newEntries];
+        
+        if(Math.random() < 0.05 && updatedLogs.length > 20) {
+          updatedLogs = updatedLogs.slice(Math.floor(Math.random() * 10) + 5);
+        }
+
+        return updatedLogs.slice(-100);
+      });
+      
+      if (Math.random() < 0.1) {
+        setIsPaused(true);
+        setTimeout(() => setIsPaused(false), Math.random() * 2000 + 500);
+      }
+
+    }, Math.max(50, 400 - (100 - trustScore) * 3));
+
+    return () => clearInterval(generateInterval);
+  }, [isPaused, trustScore]);
+
+  useEffect(() => {
+    const scrollContainer = containerRef.current;
+    if (!scrollContainer) return;
+
+    let animationFrameId: number;
+
+    const scrollStep = () => {
+      const baseVelocity = 0.5;
+      const trustMultiplier = 1 + (100 - trustScore) / 50;
+      scrollVelocityRef.current = baseVelocity * trustMultiplier;
+
+      if (!isPaused) {
+        scrollContainer.scrollTop += scrollVelocityRef.current;
+      }
+
+      if (Math.random() < 0.01) {
+        scrollContainer.scrollTop = scrollContainer.scrollHeight;
+      }
+
+      animationFrameId = requestAnimationFrame(scrollStep);
+    };
+
+    animationFrameId = requestAnimationFrame(scrollStep);
+
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [isPaused, trustScore]);
   
+  useEffect(() => {
+      const scrollContainer = containerRef.current;
+      if (!scrollContainer) return;
+
+      const handleUserScroll = () => {
+          triggerCritique("scrolling", "user attempted to scroll log stream", "control deviation");
+      }
+
+      scrollContainer.addEventListener('wheel', handleUserScroll);
+
+      return () => {
+        if(scrollContainer) {
+          scrollContainer.removeEventListener('wheel', handleUserScroll)
+        }
+      };
+
+  }, [triggerCritique]);
+  
+  const [currentDate, setCurrentDate] = useState<string | null>(null);
+  useEffect(() => {
+    setCurrentDate(new Date().toISOString());
+    const timer = setInterval(() => {
+        setCurrentDate(new Date().toISOString());
+    }, 100);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="p-4">
-      <h1 className="text-4xl font-bold mb-8 brutalist-border-bottom">SYSTEM_LOGS/</h1>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="h-[calc(100vh-150px)] flex flex-col font-pixel">
+       <div className="flex justify-between items-center text-lg brutalist-border-bottom px-4 mb-4">
+        <h1 className="text-2xl font-bold">LIVE_SYSTEM_STREAM...</h1>
+        {currentDate && <p>{currentDate}</p>}
+      </div>
+      <div
+        ref={containerRef}
+        className="flex-grow overflow-hidden pr-4 relative text-sm"
+      >
+        <div className="absolute inset-0 pointer-events-none glitch-effect" />
         {logs.map((log) => (
-          <div
+          <p
             key={log.id}
-            onClick={() => handleLogClick(log)}
-            className="p-6 brutalist-border brutalist-shadow bg-secondary text-secondary-foreground cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
+            className={cn("whitespace-pre-wrap leading-tight", {
+              "text-muted-foreground": log.type === "log",
+              "text-primary font-bold pl-4": log.type === "commentary",
+              "flicker text-destructive": log.type === "glitch",
+            })}
           >
-            <h2 className="text-2xl font-bold">{log.name}</h2>
-            <p className="mt-2">{log.description}</p>
-          </div>
+            {log.type === 'log' && `[LOG] `}{log.text}
+          </p>
         ))}
       </div>
-
-      <LogModal log={selectedLog} onClose={() => setSelectedLog(null)} />
     </div>
   );
 }
