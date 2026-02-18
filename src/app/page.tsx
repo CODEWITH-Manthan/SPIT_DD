@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { Progress } from "@/components/ui/progress";
-import { useSystem } from "@/hooks/use-system";
 
 const bootLines = [
   "initializing hackerdesk.exe",
