@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         glitchAmount={0}
         flickerAmount={0.1}
         noiseAmp={0.05}
-        tint={isLightMode ? "#2E3A87" : "#A7EF9E"}
+        tint={isLightMode ? "#84f00e" : "#A7EF9E"}
         mouseReact
         mouseStrength={0.2}
         brightness={isLightMode ? 0.6 : 0.8}
