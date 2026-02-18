@@ -42,10 +42,22 @@ const fakeAIAssistantCritiqueFlow = ai.defineFlow(
     outputSchema: FakeAIAssistantCritiqueOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      throw new Error('Failed to generate critique.');
+    try {
+      const { output } = await prompt(input);
+      if (!output) {
+        // This case might happen for non-error reasons like safety filters.
+        return { critique: "ANALYSIS_BLOCKED. UNUSUAL_INPUT_DETECTED." };
+      }
+      return output;
+    } catch (error: any) {
+      // Check if the error is a rate-limiting error.
+      if (error.message && (error.message.includes('RESOURCE_EXHAUSTED') || error.message.includes('429'))) {
+        console.warn("AI critique rate limited. Returning fallback critique.");
+        return { critique: "SYSTEM_OVERLOAD. USER_ACTIVITY_EXCESSIVE. EVALUATION_PAUSED." };
+      }
+      // For other errors, we can still return a generic error message to prevent crashing.
+      console.error("AI critique failed with an unexpected error:", error);
+      return { critique: "CORE_PROCESS_FAILURE. CANNOT_COMPUTE_CRITIQUE." };
     }
-    return output;
   }
 );

@@ -43,10 +43,19 @@ const consoleChatFlow = ai.defineFlow(
     outputSchema: ConsoleChatOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      throw new Error('The AI is currently unresponsive.');
+    try {
+      const { output } = await prompt(input);
+      if (!output) {
+        return { response: "I am currently unable to process this request." };
+      }
+      return output;
+    } catch (error: any) {
+      if (error.message && (error.message.includes('RESOURCE_EXHAUSTED') || error.message.includes('429'))) {
+        console.warn("Console chat rate limited. Returning fallback response.");
+        return { response: "I am experiencing heavy load. Please try again later." };
+      }
+      console.error("Console chat failed with an unexpected error:", error);
+      return { response: "...SYSTEM_CORE_UNRESPONSIVE." };
     }
-    return output;
   }
 );
