@@ -14,12 +14,18 @@ type Log = { id: string; content: string };
 
 export function LogModal({ log, onClose }: { log: Log | null; onClose: () => void; }) {
   const [era, setEra] = useState<Era>('brutalist');
+  const [breadcrumb, setBreadcrumb] = useState('');
   const logId = log?.id;
 
   useEffect(() => {
-    if (log && log.id !== 'ARCHIVE_LOCKED') {
-      const randomEra = ERAS[Math.floor(Math.random() * ERAS.length)];
-      setEra(randomEra);
+    if (log) {
+      const randomPart = Math.random().toString(36).substring(7).toUpperCase();
+      setBreadcrumb(`ROOT/USER/${randomPart}/.../${log.id}.log`);
+
+      if (log.id !== 'ARCHIVE_LOCKED') {
+        const randomEra = ERAS[Math.floor(Math.random() * ERAS.length)];
+        setEra(randomEra);
+      }
     }
   }, [log]);
 
@@ -46,8 +52,6 @@ export function LogModal({ log, onClose }: { log: Log | null; onClose: () => voi
       default: return <p>Loading log data...</p>;
     }
   };
-
-  const breadcrumb = `ROOT/USER/${Math.random().toString(36).substring(7).toUpperCase()}/.../${logId}.log`;
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
