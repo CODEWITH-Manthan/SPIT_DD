@@ -25,7 +25,7 @@ export function CustomCursor() {
     top: `${position.y}px`,
     width: `24px`,
     height: `24px`,
-    borderColor: isLightMode ? 'hsl(var(--foreground))' : 'hsl(var(--accent))',
+    borderColor: trustScore === 0 ? 'hsl(var(--destructive))' : (isLightMode ? 'hsl(var(--foreground))' : 'hsl(var(--accent))'),
   };
 
   return (

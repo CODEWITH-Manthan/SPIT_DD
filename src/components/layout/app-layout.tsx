@@ -61,6 +61,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     )
   }
 
+  if (trustScore === 0) {
+    return (
+      <main className="h-screen w-screen overflow-hidden bg-black relative">
+        <CustomCursor />
+      </main>
+    );
+  }
+
   return (
     <ChaosWrapper>
         <div 
