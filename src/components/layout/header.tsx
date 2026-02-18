@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import { useSystem } from "@/hooks/use-system";
 import { Button } from "../ui/button";
 import { useState } from "react";
-import { ASCIILogo } from "./ASCIILogo";
 
 const navLinks = [
   { href: "/dev-console", label: "DEV_CONSOLE" },
@@ -32,15 +31,9 @@ export function Header() {
       style={{ opacity: 'var(--button-opacity)' }}
       onMouseLeave={() => setHovered(null)}
     >
-      <div className="flex flex-col items-center justify-center mb-12 h-24 w-full relative">
-        <ASCIILogo 
-            text="HackerDesk"
-            asciiFontSize={6}
-            textFontSize={120}
-            planeBaseHeight={12}
-            enableWaves
-        />
-      </div>
+      <Link href="/dev-console" className="flex flex-col items-center justify-center mb-12 h-24 w-full">
+        <h1 className="text-2xl font-bold tracking-widest uppercase">HackerDesk</h1>
+      </Link>
       <nav className="flex flex-col items-stretch gap-4 w-full px-4">
         {navLinks.map(({ href, label }) => {
           const isActive = pathname.startsWith(href);
