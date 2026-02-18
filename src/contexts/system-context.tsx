@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import React, { createContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
 
 type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
+type AccessLevel = 'GUEST' | 'PROVISIONAL' | 'WATCHLIST' | 'INTERNAL';
 
 type SystemContextType = {
   trustScore: number;
@@ -16,6 +17,7 @@ type SystemContextType = {
   showAd: boolean;
   triggerAd: () => void;
   triggerCritique: (action: string, behavior: string, context?: string) => void;
+  accessLevel: AccessLevel;
 };
 
 export const SystemContext = createContext<SystemContextType | undefined>(undefined);
@@ -42,6 +44,19 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   const lastClickTime = useRef(0);
   const lastMousePos = useRef({ x: 0, y: 0 });
   const typingTimer = useRef<NodeJS.Timeout | null>(null);
+  const [accessLevel, setAccessLevel] = useState<AccessLevel>('GUEST');
+
+  useEffect(() => {
+    if (trustScore > 90) {
+      setAccessLevel('GUEST');
+    } else if (trustScore > 70) {
+      setAccessLevel('PROVISIONAL');
+    } else if (trustScore > 50) {
+      setAccessLevel('WATCHLIST');
+    } else {
+      setAccessLevel('INTERNAL');
+    }
+  }, [trustScore]);
 
   const decreaseTrust = useCallback((amount: number, reason: string) => {
     setTrustScore(prev => Math.max(0, prev - amount));
@@ -178,6 +193,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     showAd,
     triggerAd,
     triggerCritique,
+    accessLevel,
   };
 
   return (

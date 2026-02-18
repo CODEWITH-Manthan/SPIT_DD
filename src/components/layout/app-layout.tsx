@@ -12,6 +12,15 @@ import { usePathname } from "next/navigation";
 import { ReloadLoader } from "../features/reload-loader";
 import { MemeBot } from "../features/meme-bot";
 
+const AccessLevelBar = () => {
+  const { accessLevel } = useSystem();
+  return (
+    <div className="bg-secondary text-secondary-foreground text-center p-1 text-xs font-bold brutalist-border-bottom">
+        ACCESS LEVEL: {accessLevel}
+    </div>
+  )
+}
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { trustScore, font, isLightMode } = useSystem();
   const pathname = usePathname();
@@ -61,6 +70,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="relative z-10">
             <CustomCursor />
             <FakeAIAssistant />
+            <AccessLevelBar />
             <Header />
             <MemeBot />
             <TrustScoreMeter />
