@@ -10,6 +10,7 @@ import { FakeAIAssistant } from "../features/fake-ai-assistant";
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ReloadLoader } from "../features/reload-loader";
+import FaultyTerminal from "../features/faulty-terminal";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { trustScore, font, isLightMode } = useSystem();
@@ -39,11 +40,34 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [isLightMode]);
 
+  const terminalOverlay = (
+    <div className="fixed inset-0 z-0 pointer-events-none" style={{ mixBlendMode: 'screen' }}>
+      <FaultyTerminal
+        scale={1.5}
+        gridMul={[2, 1]}
+        digitSize={1.2}
+        timeScale={0.5}
+        scanlineIntensity={0.1}
+        glitchAmount={0}
+        flickerAmount={0.1}
+        noiseAmp={0.05}
+        tint={isLightMode ? "#2E3A87" : "#A7EF9E"}
+        mouseReact
+        mouseStrength={0.2}
+        brightness={isLightMode ? 0.6 : 0.8}
+        pageLoadAnimation={isBooting}
+      />
+    </div>
+  );
+
 
   if (isBooting) {
     return (
-      <main className="h-screen w-screen overflow-hidden bg-black text-foreground relative scanlines">
-        {children}
+      <main className="h-screen w-screen overflow-hidden bg-black text-foreground relative">
+        {terminalOverlay}
+        <div className="relative z-10 h-full">
+            {children}
+        </div>
         <CustomCursor />
       </main>
     )
@@ -52,16 +76,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ChaosWrapper>
         <div 
-          className={cn('min-h-screen w-full transition-all duration-500 relative scanlines', fontClass)}
+          className={cn('min-h-screen w-full transition-all duration-500 relative', fontClass)}
           style={trustStyle}
         >
-          <CustomCursor />
-          <FakeAIAssistant />
-          <Header />
-          <TrustScoreMeter />
-          <main className="p-4 md:p-8 md:ml-48" style={{padding: `calc(1rem + var(--layout-shift))`}}>
-            <ReloadLoader>{children}</ReloadLoader>
-          </main>
+          {terminalOverlay}
+          <div className="relative z-10">
+            <CustomCursor />
+            <FakeAIAssistant />
+            <Header />
+            <TrustScoreMeter />
+            <main className="p-4 md:p-8 md:ml-48" style={{padding: `calc(1rem + var(--layout-shift))`}}>
+              <ReloadLoader>{children}</ReloadLoader>
+            </main>
+          </div>
         </div>
     </ChaosWrapper>
   );
