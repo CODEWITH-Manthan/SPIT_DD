@@ -10,6 +10,7 @@ import { FakeAIAssistant } from "../features/fake-ai-assistant";
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ReloadLoader } from "../features/reload-loader";
+import { MemeBot } from "../features/meme-bot";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { trustScore, font, isLightMode } = useSystem();
@@ -61,8 +62,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <CustomCursor />
             <FakeAIAssistant />
             <Header />
+            <MemeBot />
             <TrustScoreMeter />
-            <main className="p-4 md:p-8 md:ml-48" style={{padding: `calc(1rem + var(--layout-shift))`}}>
+            <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
               <ReloadLoader>{children}</ReloadLoader>
             </main>
           </div>
