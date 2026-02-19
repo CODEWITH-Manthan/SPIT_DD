@@ -3,29 +3,19 @@
 import { useSystem } from "@/hooks/use-system";
 import { cn } from "@/lib/utils";
 import { Header } from "./header";
-import { TrustScoreMeter } from "../features/trust-score-meter";
+import { SystemStabilityMeter } from "../features/system-stability-meter";
 import { CustomCursor } from "./custom-cursor";
 import { ChaosWrapper } from "../features/chaos-wrapper";
 import { FakeAIAssistant } from "../features/fake-ai-assistant";
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ReloadLoader } from "../features/reload-loader";
-import { MemeBot } from "../features/meme-bot";
-
-const AccessLevelBar = () => {
-  const { accessLevel } = useSystem();
-  return (
-    <div className="bg-secondary text-secondary-foreground text-center p-1 text-xs font-bold brutalist-border-bottom">
-        ACCESS LEVEL: {accessLevel}
-    </div>
-  )
-}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { trustScore, font, isLightMode } = useSystem();
+  const { systemStability, font, isLightMode, glitchLevel, isGlitchEventActive } = useSystem();
   const pathname = usePathname();
 
-  const isBooting = pathname === '/';
+  const isBooting = pathname === '/boot'; // A page that doesn't exist to prevent boot screen
 
   const fontClass = {
     monospace: 'font-mono',
@@ -33,12 +23,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     pixel: 'font-pixel',
     comic: 'font-comic',
   }[font];
+  
+  const scanlineOpacity = {
+    'NONE': 0,
+    'MINIMAL': 0.1,
+    'MODERATE': 0.2,
+    'SEVERE': 0.4,
+    'CRITICAL': 0.6
+  }[glitchLevel];
 
   const trustStyle: React.CSSProperties = {
-    '--font-size-modifier': 1 - (100 - trustScore) * 0.002,
-    '--button-opacity': 1 - (100 - trustScore) * 0.006,
-    '--layout-shift': `${(100 - trustScore) * 0.1}px`,
-    filter: `grayscale(${(100 - trustScore) * 0.01})`,
+    '--font-size-modifier': 1 - (100 - systemStability) * 0.002,
+    '--button-opacity': 1 - (100 - systemStability) * 0.006,
+    '--layout-shift': `${(100 - systemStability) * 0.1}px`,
+    '--scanline-opacity': scanlineOpacity,
+    filter: `grayscale(${(100 - systemStability) * 0.005})`,
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -49,22 +48,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [isLightMode]);
 
-
-  if (isBooting) {
+  if (systemStability === 0) {
     return (
-      <main className="h-screen w-screen overflow-hidden bg-background text-foreground relative">
-        <div className="relative z-10 h-full">
-            {children}
-        </div>
+      <main className="h-screen w-screen overflow-hidden bg-black relative flex items-center justify-center text-center">
         <CustomCursor />
-      </main>
-    )
-  }
-
-  if (trustScore === 0) {
-    return (
-      <main className="h-screen w-screen overflow-hidden bg-black relative">
-        <CustomCursor />
+        <h1 className="text-8xl font-pixel text-destructive rgb-glitch-text">CONNECTION TERMINATED</h1>
       </main>
     );
   }
@@ -72,16 +60,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <ChaosWrapper>
         <div 
-          className={cn('min-h-screen w-full transition-all duration-500 relative', fontClass)}
+          className={cn(
+            'min-h-screen w-full transition-all duration-500 relative scanline-overlay',
+             fontClass,
+             {'pixelate-anim': isGlitchEventActive}
+            )}
           style={trustStyle}
         >
           <div className="relative z-10">
             <CustomCursor />
             <FakeAIAssistant />
-            <AccessLevelBar />
             <Header />
-            <MemeBot />
-            <TrustScoreMeter />
+            <SystemStabilityMeter />
             <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
               <ReloadLoader>{children}</ReloadLoader>
             </main>

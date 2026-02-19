@@ -5,8 +5,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { AppLayout } from '@/components/layout/app-layout';
 
 export const metadata: Metadata = {
-  title: 'HackerDesk',
-  description: 'Your personal hacking environment.',
+  title: 'ARCADE://CORE_OS',
+  description: 'System integrity unstable.',
 };
 
 export default function RootLayout({

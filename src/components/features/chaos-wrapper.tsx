@@ -5,7 +5,7 @@ import { useSystem } from "@/hooks/use-system";
 import { cn } from "@/lib/utils";
 
 export function ChaosWrapper({ children }: { children: React.ReactNode }) {
-  const { trustScore } = useSystem();
+  const { systemStability } = useSystem();
   const [isFlickering, setIsFlickering] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -16,26 +16,26 @@ export function ChaosWrapper({ children }: { children: React.ReactNode }) {
       window.scrollBy(0, -event.deltaY);
     };
 
-    if (trustScore < 50) {
+    if (systemStability < 50) {
       window.addEventListener('wheel', handleWheel, { passive: false });
     }
 
     return () => {
       window.removeEventListener('wheel', handleWheel);
     };
-  }, [trustScore]);
+  }, [systemStability]);
   
   // Screen flicker
   useEffect(() => {
     let flickerInterval: NodeJS.Timeout;
-    if (trustScore < 90) { // Start flickering earlier
+    if (systemStability < 80) { // Start flickering earlier
       flickerInterval = setInterval(() => {
         setIsFlickering(true);
         setTimeout(() => setIsFlickering(false), Math.random() * 100 + 50);
-      }, Math.random() * 3000 + 500); // more frequent
+      }, Math.random() * 5000 + 1000); // more frequent as stability drops
     }
     return () => clearInterval(flickerInterval);
-  }, [trustScore]);
+  }, [systemStability]);
 
 
   return (

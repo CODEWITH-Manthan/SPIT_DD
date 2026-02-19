@@ -8,14 +8,18 @@ export function FakeAIAssistant() {
     const { triggerCritique } = useSystem();
     const pathname = usePathname();
     const hesitationTimer = useRef<NodeJS.Timeout | null>(null);
+    const lastActionTime = useRef(Date.now());
 
     useEffect(() => {
         const resetTimer = () => {
+            lastActionTime.current = Date.now();
             if (hesitationTimer.current) {
                 clearTimeout(hesitationTimer.current);
             }
             hesitationTimer.current = setTimeout(() => {
-                triggerCritique('navigation', 'hesitated on page', `Currently on ${pathname}`);
+                if ((Date.now() - lastActionTime.current) >= 9900) { // Check if it's been idle
+                    triggerCritique('inaction', 'user has not interacted with the system', `Idle on ${pathname}`);
+                }
             }, 10000); // 10 seconds of inactivity
         };
         

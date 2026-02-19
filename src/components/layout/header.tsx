@@ -10,21 +10,22 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const navLinks = [
-  { href: "/dev-console", label: "DEV_CONSOLE" },
-  { href: "/system-logs", label: "SYSTEM_LOGS" },
-  { href: "/access-request", label: "FEEDBACK" },
+  { href: "/", label: "GAMES" },
+  { href: "/characters", label: "CHARACTERS" },
+  { href: "/repair", label: "REPAIR" },
+  { href: "/monitor", label: "MONITOR" },
 ];
 
 export function Header() {
   const pathname = usePathname();
-  const { triggerAd, switchFont, isLightMode, toggleLightMode } = useSystem();
+  const { switchFont, isLightMode, toggleLightMode, changeStability } = useSystem();
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
   const handleNavClick = (href: string) => {
     if (href !== pathname) {
-      triggerAd();
-      switchFont();
+      if (Math.random() < 0.3) switchFont();
+      if (Math.random() < 0.2) changeStability(-1, "navigation");
     }
     setOpen(false); // Close sheet on navigation
   };
@@ -32,10 +33,10 @@ export function Header() {
   const NavContent = () => (
     <>
       {navLinks.map(({ href, label }) => {
-        const isActive = pathname.startsWith(href);
+        const isActive = pathname === href;
         const isHovered = hovered === label;
-        const rotate = isHovered ? (Math.random() - 0.5) * 25 : 0;
-        const translate = isHovered ? (Math.random() - 0.5) * 15 : 0;
+        const rotate = isHovered ? (Math.random() - 0.5) * 15 : 0;
+        const translate = isHovered ? (Math.random() - 0.5) * 10 : 0;
 
         return (
           <Link key={href} href={href} passHref>
@@ -44,7 +45,7 @@ export function Header() {
               onClick={() => handleNavClick(href)}
               variant={isActive ? "secondary" : "ghost"}
               className={cn(
-                "brutalist-button w-full justify-center transition-transform duration-100",
+                "brutalist-button w-full justify-center transition-transform duration-100 font-pixel text-lg",
                 isActive && "bg-secondary text-secondary-foreground"
               )}
               style={{
@@ -66,15 +67,14 @@ export function Header() {
       onMouseLeave={() => setHovered(null)}
     >
       <Link
-        href="/dev-console"
+        href="/"
         className="flex flex-col items-center justify-center"
       >
-        <h1 className="text-2xl font-bold tracking-widest uppercase">
-          HackerDesk
+        <h1 className="text-3xl font-bold tracking-widest uppercase font-pixel rgb-glitch-text">
+          ARCADE://CORE_OS
         </h1>
       </Link>
 
-      {/* Desktop Navigation */}
       <nav className="hidden md:flex items-center gap-4">
         <NavContent />
         <Button onClick={toggleLightMode} className="brutalist-button" size="sm">
@@ -82,7 +82,6 @@ export function Header() {
         </Button>
       </nav>
 
-      {/* Mobile Navigation */}
       <div className="md:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -96,12 +95,12 @@ export function Header() {
             className="brutalist-border-right bg-background p-4 w-64"
           >
             <Link
-              href="/dev-console"
+              href="/"
               className="flex flex-col items-center justify-center mb-12 mt-4"
               onClick={() => setOpen(false)}
             >
-              <h1 className="text-2xl font-bold tracking-widest uppercase">
-                HackerDesk
+              <h1 className="text-2xl font-bold tracking-widest uppercase font-pixel">
+                ARCADE://CORE_OS
               </h1>
             </Link>
             <nav className="flex flex-col items-stretch gap-4 w-full">
