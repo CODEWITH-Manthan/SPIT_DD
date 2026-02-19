@@ -8,8 +8,8 @@ type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
 type GlitchLevel = 'NONE' | 'MINIMAL' | 'MODERATE' | 'SEVERE' | 'CRITICAL';
 type AccessLevel = 'GUEST' | 'PROVISIONAL' | 'WATCHLIST' | 'INTERNAL';
 type MemeComment = {
-    comment: string;
-    memeStyle: 'doge' | 'side-eye' | 'success-kid' | 'default';
+  comment: string;
+  memeStyle: 'doge' | 'side-eye' | 'success-kid' | 'default';
 };
 
 type SystemContextType = {
@@ -46,9 +46,10 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   const [memeBotComment, setMemeBotComment] = useState<MemeComment | null>(null);
   const [isBootComplete, setIsBootComplete] = useState(false);
   const { toast } = useToast();
-  
+
   const actionCount = useRef(0);
   const critiqueCooldown = useRef(false);
+  const lastConfirmationStability = useRef(100); // track stability level at last dialog show
 
   const glitchLevel = ((): GlitchLevel => {
     if (systemStability > 90) return 'NONE';
@@ -57,7 +58,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     if (systemStability > 10) return 'SEVERE';
     return 'CRITICAL';
   })();
-  
+
   const accessLevel = ((): AccessLevel => {
     if (systemStability > 80) return 'GUEST';
     if (systemStability > 50) return 'PROVISIONAL';
@@ -66,12 +67,16 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   })();
 
   const changeStability = useCallback((amount: number, reason: string) => {
-    setSystemStability(prev => Math.max(0, Math.min(100, prev + amount)));
-    console.log(`System Stability changed by ${amount} due to: ${reason}`);
-    
-    if (amount < 0 && Math.random() < 0.05) {
+    setSystemStability(prev => {
+      const next = Math.max(0, Math.min(100, prev + amount));
+      console.log(`System Stability changed by ${amount} due to: ${reason}`);
+      // Only show the "Are You Sure" dialog when stability drops by 20% from the last checkpoint
+      if (next <= lastConfirmationStability.current - 20) {
+        lastConfirmationStability.current = next;
         setShowConfirmation(true);
-    }
+      }
+      return next;
+    });
   }, []);
 
   const triggerCritique = useCallback(async (action: string, behavior: string, context?: string) => {
@@ -90,12 +95,12 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("AI critique failed:", error);
     }
-    
+
     setTimeout(() => {
-        critiqueCooldown.current = false;
+      critiqueCooldown.current = false;
     }, 5000); // 5 second cooldown
   }, [toast]);
-  
+
   const triggerMemeBot = useCallback((comment: string, memeStyle: MemeComment['memeStyle'] = 'default') => {
     setMemeBotComment({ comment, memeStyle });
   }, []);
@@ -123,7 +128,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       actionCount.current = 0;
     }
   }, []);
-  
+
   const fixGlitch = useCallback(() => {
     trackAction();
     const success = Math.random() > 0.3; // 70% success rate
@@ -144,7 +149,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     changeStability(2, "resolved critical glitch event");
     toast({ title: "SYSTEM STABILIZED", description: "Returning to nominal operation.", duration: 3000 });
   };
-  
+
   useEffect(() => {
     const handleInteraction = () => trackAction();
     window.addEventListener('click', handleInteraction);
@@ -157,17 +162,17 @@ export function SystemProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (glitchLevel === 'SEVERE' && Math.random() < 0.2) {
-        toggleLightMode();
+      toggleLightMode();
     }
     if (glitchLevel === 'CRITICAL' && Math.random() < 0.3) {
-        switchFont();
+      switchFont();
     }
   }, [glitchLevel, systemStability, toggleLightMode, switchFont]); // Rerun when stability changes
-  
+
   const completeBootSequence = () => {
     setIsBootComplete(true);
   };
-  
+
   const value = {
     systemStability,
     changeStability,
