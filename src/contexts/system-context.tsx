@@ -70,7 +70,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     setSystemStability(prev => Math.max(0, Math.min(100, prev + amount)));
     console.log(`System Stability changed by ${amount} due to: ${reason}`);
     
-    if (amount < 0 && Math.random() < 0.1) {
+    if (amount < 0 && Math.random() < 0.05) {
         setShowConfirmation(true);
     }
   }, []);
@@ -119,7 +119,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
 
   const trackAction = useCallback(() => {
     actionCount.current += 1;
-    if (actionCount.current > 8 && Math.random() > 0.7) {
+    if (actionCount.current > 12 && Math.random() > 0.8) {
       setIsGlitchEventActive(true);
       actionCount.current = 0;
     }
