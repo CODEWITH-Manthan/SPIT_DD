@@ -3,7 +3,6 @@
 import { generateAIAssistantCritique, CoreOSCritiqueInput } from "@/ai/flows/fake-ai-assistant-critique";
 import { useToast } from "@/hooks/use-toast";
 import React, { createContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
-import { CriticalGlitchEvent } from "@/components/features/critical-glitch-event";
 
 type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
 type GlitchLevel = 'NONE' | 'MINIMAL' | 'MODERATE' | 'SEVERE' | 'CRITICAL';
@@ -119,7 +118,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
 
   const trackAction = useCallback(() => {
     actionCount.current += 1;
-    if (actionCount.current > 12 && Math.random() > 0.8) {
+    if (actionCount.current > 10 && Math.random() > 0.8) {
       setIsGlitchEventActive(true);
       actionCount.current = 0;
     }
@@ -163,7 +162,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     if (glitchLevel === 'CRITICAL' && Math.random() < 0.3) {
         switchFont();
     }
-  }, [glitchLevel, systemStability]); // Rerun when stability changes
+  }, [glitchLevel, systemStability, toggleLightMode, switchFont]); // Rerun when stability changes
   
   const completeBootSequence = () => {
     setIsBootComplete(true);
@@ -193,7 +192,6 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   return (
     <SystemContext.Provider value={value}>
       {children}
-      {isGlitchEventActive && <CriticalGlitchEvent />}
     </SystemContext.Provider>
   );
 }

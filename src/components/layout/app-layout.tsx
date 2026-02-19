@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { BootScreen } from "../features/boot-screen";
 import { AreYouSureDialog } from "../features/are-you-sure-dialog";
 import { MemeBot } from "../features/meme-bot";
+import { CriticalGlitchEvent } from "../features/critical-glitch-event";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { 
@@ -89,6 +90,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <AreYouSureDialog />
               <MemeBot />
             </div>
+             {isGlitchEventActive && <CriticalGlitchEvent />}
           </div>
         </ChaosWrapper>
       )}
