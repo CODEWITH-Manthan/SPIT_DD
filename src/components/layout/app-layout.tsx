@@ -61,37 +61,36 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return <BootScreen onComplete={completeBootSequence} />;
   }
 
-  if (systemStability === 0) {
-    return (
-      <main className="h-screen w-screen overflow-hidden bg-black relative flex items-center justify-center text-center">
-        <CustomCursor />
-        <h1 className="text-8xl font-pixel text-destructive rgb-glitch-text">CONNECTION TERMINATED</h1>
-      </main>
-    );
-  }
-
   return (
-    <ChaosWrapper>
-        <div 
-          className={cn(
-            'min-h-screen w-full transition-all duration-500 relative scanline-overlay',
-             fontClass,
-             {'pixelate-anim': isGlitchEventActive}
-            )}
-          style={trustStyle}
-        >
-          <div className="relative z-10">
-            <CustomCursor />
-            <FakeAIAssistant />
-            <Header />
-            <SystemStabilityMeter />
-            <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
-              {children}
-            </main>
-            <AreYouSureDialog />
-            <MemeBot />
+    <>
+      <CustomCursor />
+      {systemStability === 0 ? (
+        <main className="h-screen w-screen overflow-hidden bg-black relative flex items-center justify-center text-center">
+          <h1 className="text-8xl font-pixel text-destructive rgb-glitch-text">CONNECTION TERMINATED</h1>
+        </main>
+      ) : (
+        <ChaosWrapper>
+          <div 
+            className={cn(
+              'min-h-screen w-full transition-all duration-500 relative scanline-overlay',
+              fontClass,
+              {'pixelate-anim': isGlitchEventActive}
+              )}
+            style={trustStyle}
+          >
+            <div className="relative z-10">
+              <FakeAIAssistant />
+              <Header />
+              <SystemStabilityMeter />
+              <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
+                {children}
+              </main>
+              <AreYouSureDialog />
+              <MemeBot />
+            </div>
           </div>
-        </div>
-    </ChaosWrapper>
+        </ChaosWrapper>
+      )}
+    </>
   );
 }

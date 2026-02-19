@@ -118,7 +118,7 @@ export function SystemProvider({ children }: { children: ReactNode }) {
 
   const trackAction = useCallback(() => {
     actionCount.current += 1;
-    if (actionCount.current > 3 && Math.random() > 0.6) {
+    if (actionCount.current > 5 && Math.random() > 0.8) {
       setIsGlitchEventActive(true);
       actionCount.current = 0;
     }
