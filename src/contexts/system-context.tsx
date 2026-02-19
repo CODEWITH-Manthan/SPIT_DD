@@ -112,8 +112,8 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   }, [triggerCritique]);
 
   const toggleLightMode = () => {
+    triggerCritique("user action", isLightMode ? "switched to dark mode" : "switched to light mode");
     setIsLightMode(prev => !prev);
-    triggerCritique("user action", prev => prev ? "switched to dark mode" : "switched to light mode");
   }
 
   const trackAction = useCallback(() => {
