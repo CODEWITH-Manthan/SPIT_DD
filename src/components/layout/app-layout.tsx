@@ -9,13 +9,22 @@ import { ChaosWrapper } from "../features/chaos-wrapper";
 import { FakeAIAssistant } from "../features/fake-ai-assistant";
 import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { ReloadLoader } from "../features/reload-loader";
+import { BootScreen } from "../features/boot-screen";
+import { AreYouSureDialog } from "../features/are-you-sure-dialog";
+import { MemeBot } from "../features/meme-bot";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { systemStability, font, isLightMode, glitchLevel, isGlitchEventActive } = useSystem();
+  const { 
+    systemStability, 
+    font, 
+    isLightMode, 
+    glitchLevel, 
+    isGlitchEventActive,
+    isBootComplete,
+    completeBootSequence
+  } = useSystem();
+  
   const pathname = usePathname();
-
-  const isBooting = pathname === '/boot'; // A page that doesn't exist to prevent boot screen
 
   const fontClass = {
     monospace: 'font-mono',
@@ -48,6 +57,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
   }, [isLightMode]);
 
+  if (!isBootComplete) {
+    return <BootScreen onComplete={completeBootSequence} />;
+  }
+
   if (systemStability === 0) {
     return (
       <main className="h-screen w-screen overflow-hidden bg-black relative flex items-center justify-center text-center">
@@ -73,8 +86,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <Header />
             <SystemStabilityMeter />
             <main className="p-4 md:p-8" style={{padding: `calc(1rem + var(--layout-shift))`}}>
-              <ReloadLoader>{children}</ReloadLoader>
+              {children}
             </main>
+            <AreYouSureDialog />
+            <MemeBot />
           </div>
         </div>
     </ChaosWrapper>

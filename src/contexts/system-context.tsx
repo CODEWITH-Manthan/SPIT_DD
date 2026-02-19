@@ -1,12 +1,17 @@
 "use client";
 
-import { generateAIAssistantCritique } from "@/ai/flows/fake-ai-assistant-critique";
+import { generateAIAssistantCritique, CoreOSCritiqueInput } from "@/ai/flows/fake-ai-assistant-critique";
 import { useToast } from "@/hooks/use-toast";
 import React, { createContext, useState, useEffect, useCallback, ReactNode, useRef } from "react";
 import { CriticalGlitchEvent } from "@/components/features/critical-glitch-event";
 
 type FontType = 'monospace' | 'serif' | 'pixel' | 'comic';
 type GlitchLevel = 'NONE' | 'MINIMAL' | 'MODERATE' | 'SEVERE' | 'CRITICAL';
+type AccessLevel = 'GUEST' | 'PROVISIONAL' | 'WATCHLIST' | 'INTERNAL';
+type MemeComment = {
+    comment: string;
+    memeStyle: 'doge' | 'side-eye' | 'success-kid' | 'default';
+};
 
 type SystemContextType = {
   systemStability: number;
@@ -20,6 +25,13 @@ type SystemContextType = {
   fixGlitch: () => void;
   isGlitchEventActive: boolean;
   resolveGlitchEvent: () => void;
+  showConfirmation: boolean;
+  setShowConfirmation: (show: boolean) => void;
+  accessLevel: AccessLevel;
+  memeBotComment: MemeComment | null;
+  clearMemeBot: () => void;
+  isBootComplete: boolean;
+  completeBootSequence: () => void;
 };
 
 export const SystemContext = createContext<SystemContextType | undefined>(undefined);
@@ -29,11 +41,15 @@ const FONT_TYPES: FontType[] = ['pixel', 'monospace', 'serif', 'comic'];
 export function SystemProvider({ children }: { children: ReactNode }) {
   const [systemStability, setSystemStability] = useState(100);
   const [font, setFont] = useState<FontType>('pixel');
-  const [isLightMode, setIsLightMode] = useState(false);
+  const [isLightMode, setIsLightMode] = useState(true);
   const [isGlitchEventActive, setIsGlitchEventActive] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [memeBotComment, setMemeBotComment] = useState<MemeComment | null>(null);
+  const [isBootComplete, setIsBootComplete] = useState(false);
   const { toast } = useToast();
   
   const actionCount = useRef(0);
+  const critiqueCooldown = useRef(false);
 
   const glitchLevel = ((): GlitchLevel => {
     if (systemStability > 90) return 'NONE';
@@ -42,25 +58,49 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     if (systemStability > 10) return 'SEVERE';
     return 'CRITICAL';
   })();
+  
+  const accessLevel = ((): AccessLevel => {
+    if (systemStability > 80) return 'GUEST';
+    if (systemStability > 50) return 'PROVISIONAL';
+    if (systemStability > 20) return 'WATCHLIST';
+    return 'INTERNAL';
+  })();
 
   const changeStability = useCallback((amount: number, reason: string) => {
     setSystemStability(prev => Math.max(0, Math.min(100, prev + amount)));
     console.log(`System Stability changed by ${amount} due to: ${reason}`);
+    
+    if (amount < 0 && Math.random() < 0.1) {
+        setShowConfirmation(true);
+    }
   }, []);
 
   const triggerCritique = useCallback(async (action: string, behavior: string, context?: string) => {
+    if (critiqueCooldown.current) return;
+    critiqueCooldown.current = true;
+
     try {
-      const { critique } = await generateAIAssistantCritique({ action, behavior, context });
+      const input: CoreOSCritiqueInput = { action, behavior, context };
+      const { critique } = await generateAIAssistantCritique(input);
       toast({
         title: "CORE_OS_OBSERVATION",
         description: critique,
-        variant: 'destructive',
+        variant: Math.random() > 0.5 ? 'default' : 'destructive',
         duration: 5000,
       });
     } catch (error) {
       console.error("AI critique failed:", error);
     }
+    
+    setTimeout(() => {
+        critiqueCooldown.current = false;
+    }, 5000); // 5 second cooldown
   }, [toast]);
+  
+  const triggerMemeBot = useCallback((comment: string, memeStyle: MemeComment['memeStyle'] = 'default') => {
+    setMemeBotComment({ comment, memeStyle });
+  }, []);
+  const clearMemeBot = () => setMemeBotComment(null);
 
   const switchFont = useCallback(() => {
     setFont(prevFont => {
@@ -68,13 +108,17 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       const nextIndex = (currentIndex + 1) % FONT_TYPES.length;
       return FONT_TYPES[nextIndex];
     });
-  }, []);
+    triggerCritique("system", "font rendering instability");
+  }, [triggerCritique]);
 
-  const toggleLightMode = () => setIsLightMode(prev => !prev);
+  const toggleLightMode = () => {
+    setIsLightMode(prev => !prev);
+    triggerCritique("user action", prev => prev ? "switched to dark mode" : "switched to light mode");
+  }
 
   const trackAction = useCallback(() => {
     actionCount.current += 1;
-    if (actionCount.current > 2 && Math.random() > 0.5) {
+    if (actionCount.current > 3 && Math.random() > 0.6) {
       setIsGlitchEventActive(true);
       actionCount.current = 0;
     }
@@ -86,12 +130,14 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     if (success) {
       changeStability(5, "successful glitch patch");
       toast({ title: "GLITCH PATCHED", description: "SYSTEM STABILITY +5%", duration: 3000 });
+      triggerMemeBot("nailed it", "success-kid");
     } else {
       changeStability(-10, "failed glitch patch");
       toast({ title: "ERROR: CORRUPTION SPREADING", description: "SYSTEM STABILITY -10%", variant: "destructive", duration: 3000 });
       switchFont(); // Cause some chaos
+      triggerCritique('glitch repair', 'failed', 'System corruption increased.');
     }
-  }, [changeStability, toast, switchFont, trackAction]);
+  }, [changeStability, toast, switchFont, trackAction, triggerCritique, triggerMemeBot]);
 
   const resolveGlitchEvent = () => {
     setIsGlitchEventActive(false);
@@ -108,6 +154,19 @@ export function SystemProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', handleInteraction);
     }
   }, [trackAction]);
+
+  useEffect(() => {
+    if (glitchLevel === 'SEVERE' && Math.random() < 0.2) {
+        toggleLightMode();
+    }
+    if (glitchLevel === 'CRITICAL' && Math.random() < 0.3) {
+        switchFont();
+    }
+  }, [glitchLevel, systemStability]); // Rerun when stability changes
+  
+  const completeBootSequence = () => {
+    setIsBootComplete(true);
+  };
   
   const value = {
     systemStability,
@@ -121,6 +180,13 @@ export function SystemProvider({ children }: { children: ReactNode }) {
     fixGlitch,
     isGlitchEventActive,
     resolveGlitchEvent,
+    showConfirmation,
+    setShowConfirmation,
+    accessLevel,
+    memeBotComment,
+    clearMemeBot,
+    isBootComplete,
+    completeBootSequence,
   };
 
   return (
