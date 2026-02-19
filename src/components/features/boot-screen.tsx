@@ -47,6 +47,11 @@ export function BootScreen({ onComplete }: { onComplete: () => void }) {
   const [showWarning, setShowWarning] = useState(false);
   const [isFinishing, setIsFinishing] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   // Main progress and sequence logic
   useEffect(() => {
@@ -125,7 +130,7 @@ export function BootScreen({ onComplete }: { onComplete: () => void }) {
     )}>
         <div className="absolute inset-0 scanline-overlay opacity-20 pointer-events-none" />
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
+            {isMounted && Array.from({ length: PARTICLE_COUNT }).map((_, i) => (
                 <BootParticle key={i} id={i} />
             ))}
         </div>
