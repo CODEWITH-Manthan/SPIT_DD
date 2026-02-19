@@ -17,7 +17,7 @@ const commands = [
 ];
 
 export default function DevConsolePage() {
-  const { decreaseTrust, trustScore, triggerCritique } = useSystem();
+  const { changeStability, systemStability, triggerCritique } = useSystem();
   const [input, setInput] = useState('');
   const [history, setHistory] = useState<string[]>(['HackerDesk [Version 0.1.0]', 'Type "help" for a list of commands. Or just type. We are listening.']);
   const [isExecuting, setIsExecuting] = useState(false);
@@ -80,13 +80,13 @@ export default function DevConsolePage() {
         router.push('/this-is-not-a-real-page');
         break;
       case 'access trust_score':
-        output = [`Current Trust Score: ${trustScore}`];
+        output = [`Current System Stability: ${systemStability}`];
         break;
       case 'system_status':
         output = [
           'STATUS: NOMINAL... MOSTLY',
-          `TRUST_SCORE: ${trustScore}`,
-          `ANOMALIES_DETECTED: ${100 - trustScore > 0 ? 'YES' : 'NO'}`,
+          `SYSTEM_STABILITY: ${systemStability}`,
+          `ANOMALIES_DETECTED: ${100 - systemStability > 0 ? 'YES' : 'NO'}`,
         ];
         break;
       default:
@@ -98,7 +98,7 @@ export default function DevConsolePage() {
       await new Promise(resolve => setTimeout(resolve, Math.random() * 500 + 200));
     } else {
         try {
-            decreaseTrust(2, 'unrecognized console command / chat');
+            changeStability(-2, 'unrecognized console command / chat');
             triggerCritique('input', 'submitted unrecognized command', `Attempted: "${cmd}"`);
             const aiResponse = await getConsoleResponse({ message: cmd });
             output = [aiResponse.response];

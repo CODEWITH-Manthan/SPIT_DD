@@ -13,7 +13,7 @@ import {
 import { useSystem } from "@/hooks/use-system";
 
 export function AreYouSureDialog() {
-  const { showConfirmation, setShowConfirmation, decreaseTrust, triggerCritique } = useSystem();
+  const { showConfirmation, setShowConfirmation, changeStability, triggerCritique } = useSystem();
 
   const handleConfirm = () => {
     setShowConfirmation(false);
@@ -21,7 +21,7 @@ export function AreYouSureDialog() {
 
   const handleCancel = () => {
     setShowConfirmation(false);
-    decreaseTrust(2, "hesitated on confirmation dialog");
+    changeStability(-2, "hesitated on confirmation dialog");
     triggerCritique('confirmation', 'rescinded action');
   };
 

@@ -48,7 +48,7 @@ let logCounter = 0;
 export default function SystemLogsPage() {
   const [logs, setLogs] = useState<LogLine[]>([]);
   const [isPaused, setIsPaused] = useState(false);
-  const { trustScore, triggerCritique } = useSystem();
+  const { systemStability, triggerCritique } = useSystem();
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollVelocityRef = useRef(1);
 
@@ -113,10 +113,10 @@ export default function SystemLogsPage() {
         setTimeout(() => setIsPaused(false), Math.random() * 2000 + 500);
       }
 
-    }, Math.max(50, 400 - (100 - trustScore) * 3));
+    }, Math.max(50, 400 - (100 - systemStability) * 3));
 
     return () => clearInterval(generateInterval);
-  }, [isPaused, trustScore]);
+  }, [isPaused, systemStability]);
 
   useEffect(() => {
     const scrollContainer = containerRef.current;
@@ -126,8 +126,8 @@ export default function SystemLogsPage() {
 
     const scrollStep = () => {
       const baseVelocity = 0.5;
-      const trustMultiplier = 1 + (100 - trustScore) / 50;
-      scrollVelocityRef.current = baseVelocity * trustMultiplier;
+      const stabilityMultiplier = 1 + (100 - systemStability) / 50;
+      scrollVelocityRef.current = baseVelocity * stabilityMultiplier;
 
       if (!isPaused) {
         scrollContainer.scrollTop += scrollVelocityRef.current;
@@ -143,7 +143,7 @@ export default function SystemLogsPage() {
     animationFrameId = requestAnimationFrame(scrollStep);
 
     return () => cancelAnimationFrame(animationFrameId);
-  }, [isPaused, trustScore]);
+  }, [isPaused, systemStability]);
   
   useEffect(() => {
       const scrollContainer = containerRef.current;

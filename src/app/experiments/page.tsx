@@ -4,10 +4,10 @@ import { DinoGame } from "@/components/features/dino-game";
 import { useSystem } from "@/hooks/use-system";
 
 export default function ExperimentsPage() {
-    const { decreaseTrust, triggerCritique } = useSystem();
+    const { changeStability, triggerCritique } = useSystem();
 
     const handleWrongClick = () => {
-        decreaseTrust(3, "wrong click during game");
+        changeStability(-3, "wrong click during game");
         triggerCritique("clicking", "clicked non-interactive area during game");
     }
 
