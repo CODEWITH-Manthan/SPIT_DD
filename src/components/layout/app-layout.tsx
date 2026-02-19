@@ -67,8 +67,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <>
       <CustomCursor />
       {systemStability === 0 ? (
-        <main className="h-screen w-screen overflow-hidden bg-black relative flex items-center justify-center text-center">
-          <h1 className="text-8xl font-pixel text-destructive rgb-glitch-text">CONNECTION TERMINATED</h1>
+        <main className="h-screen w-screen overflow-hidden bg-black relative flex flex-col items-center justify-center text-center p-4 font-pixel text-destructive">
+          <div className="brutalist-border border-destructive p-8 max-w-2xl w-full space-y-4">
+            <h1 className="text-6xl md:text-8xl font-bold rgb-glitch-text animate-pulse">
+              GAME OVER
+            </h1>
+            <p className="text-2xl text-accent">ARCADE://CORE_OS</p>
+            <div className="text-left text-lg md:text-xl space-y-2 text-white">
+                <p><span className="text-accent">STATUS:</span> CATASTROPHIC_FAILURE</p>
+                <p><span className="text-accent">REASON:</span> SYSTEM_STABILITY_ZERO</p>
+                <p><span className="text-accent">FINAL_DIAGNOSIS:</span> USER_ERROR</p>
+            </div>
+             <p className="pt-8 text-3xl text-white animate-pulse">
+              INSERT COIN TO REBOOT
+            </p>
+            <p className="text-sm text-muted-foreground">(FUNCTION_NOT_IMPLEMENTED)</p>
+          </div>
         </main>
       ) : (
         <ChaosWrapper>
