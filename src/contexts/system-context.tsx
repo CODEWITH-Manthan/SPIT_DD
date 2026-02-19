@@ -112,13 +112,14 @@ export function SystemProvider({ children }: { children: ReactNode }) {
   }, [triggerCritique]);
 
   const toggleLightMode = () => {
-    triggerCritique("user action", isLightMode ? "switched to dark mode" : "switched to light mode");
+    const newMode = isLightMode ? "switched to dark mode" : "switched to light mode";
+    triggerCritique("user action", newMode);
     setIsLightMode(prev => !prev);
   }
 
   const trackAction = useCallback(() => {
     actionCount.current += 1;
-    if (actionCount.current > 5 && Math.random() > 0.8) {
+    if (actionCount.current > 8 && Math.random() > 0.7) {
       setIsGlitchEventActive(true);
       actionCount.current = 0;
     }

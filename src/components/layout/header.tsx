@@ -18,7 +18,7 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
-  const { switchFont, isLightMode, toggleLightMode, changeStability } = useSystem();
+  const { switchFont, isLightMode, toggleLightMode, changeStability, systemStability } = useSystem();
   const [hovered, setHovered] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -35,8 +35,9 @@ export function Header() {
       {navLinks.map(({ href, label }) => {
         const isActive = pathname === href;
         const isHovered = hovered === label;
-        const rotate = isHovered ? (Math.random() - 0.5) * 15 : 0;
-        const translate = isHovered ? (Math.random() - 0.5) * 10 : 0;
+        const glitchAmount = (100 - systemStability) / 100;
+        const rotate = isHovered ? (Math.random() - 0.5) * (15 * (1 + glitchAmount)) : 0;
+        const translate = isHovered ? (Math.random() - 0.5) * (10 * (1 + glitchAmount)) : 0;
 
         return (
           <Link key={href} href={href} passHref>

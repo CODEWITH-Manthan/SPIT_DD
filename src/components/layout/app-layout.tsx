@@ -41,12 +41,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     'CRITICAL': 0.6
   }[glitchLevel];
 
-  const trustStyle: React.CSSProperties = {
+  const stabilityStyle: React.CSSProperties = {
     '--font-size-modifier': 1 - (100 - systemStability) * 0.002,
     '--button-opacity': 1 - (100 - systemStability) * 0.006,
     '--layout-shift': `${(100 - systemStability) * 0.1}px`,
     '--scanline-opacity': scanlineOpacity,
-    filter: `grayscale(${(100 - systemStability) * 0.005})`,
+    '--shake-intensity': `${(100 - systemStability) * 0.2}px`,
+    filter: `grayscale(${(100 - systemStability) * 0.005}) blur(${(100 - systemStability) * 0.0005}px)`,
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               fontClass,
               {'pixelate-anim': isGlitchEventActive}
               )}
-            style={trustStyle}
+            style={stabilityStyle}
           >
             <div className="relative z-10">
               <FakeAIAssistant />
